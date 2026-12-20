@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Coding University website (redesign prototype)
 
 React 18, Vite, JavaScript, HTML and CSS on the frontend. Node.js and Express on the backend. Nodemon restarts the API during development.
@@ -163,3 +164,23 @@ Brand colors (`--brand` `#7b1126`, `--gold` `#e3a72b`) are assumed from the curr
 - **UITC**: ticket queue, account search with password reset, disable/enable and sign-out-everywhere, system health and an audit log. Students and staff file tickets from their IT Help tab.
 - **Library**: students browse published learning resources by category, subject, file type and keyword; preview/download files; save favorites, collections and reading progress; browse an alphabetical physical bookshelf; open listed online copies or search the web; reserve available campus copies after student sign-in and confirmation of the 14-day loan period and late-return policy notice. The reservation flow returns students from sign-in to the selected book; due dates and loan numbers appear in their library account. Late-return penalties are governed by university policy and are not represented as a fixed fee in the app. Library staff manage resource submissions, reservations, checkouts, returns and copy counts; administrators publish/archive resources and manage categories, subjects, catalog/accounts in a separate database.
 - `npm run db:migrate` adds the new tables and columns to an existing database, including the `uitc` staff role. Existing students are assigned to the CIT college if their program is Information Technology; check others in the registrar's Students tab.
+=======
+We need to revamp the enrtire, tup website, for fun and compare
+
+
+use following languanges:
+
+CSS, HTML, react,js, nodemon, SQL, node.js and js
+
+
+
+backend security: cookies, ratelimiting, auth
+
+
+sql security: hasing, crypt
+
+UI, UX: must be better than the TUP old website, follow the website and make it better
+
+
+Graphics: Student Friendly as possible, with map
+>>>>>>> fb819941054007451a973b3f99fac3933fcae616
