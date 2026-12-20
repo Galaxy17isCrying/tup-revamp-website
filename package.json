@@ -1,0 +1,38 @@
+{
+  "name": "coding-university-website",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n API,VITE -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "nodemon --watch backend --watch data backend/server.mjs",
+    "dev:web": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate:library": "node scripts/migrate-library.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "db:seed:library": "node scripts/seed-library.mjs",
+    "start": "node backend/server.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "js-yaml": "^4.1.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "nodemon": "^3.1.9",
+    "vite": "^6.0.5"
+  }
+}

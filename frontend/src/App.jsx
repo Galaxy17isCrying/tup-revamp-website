@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import HomePage from "./components/HomePage";
+import StudentAccessPage from "./components/StudentAccessPage";
+import PortalPage from "./components/PortalPage";
+import StaffAccessPage from "./components/StaffAccessPage";
+import StaffPage from "./components/StaffPage";
+import NewsArticlePage from "./components/NewsArticlePage";
+import ApplicantAccessPage from "./components/ApplicantAccessPage";
+import ApplicantPortalPage from "./components/ApplicantPortalPage";
+import FacultyEvaluationPage from "./components/FacultyEvaluationPage";
+import LibraryAccessPage from "./components/LibraryAccessPage";
+import LibraryStaffPage from "./components/LibraryStaffPage";
+import LibraryCatalogPage from "./components/LibraryCatalogPage";
+import LibraryBookDetailsPage from "./components/LibraryBookDetailsPage";
+
+export default function App() {
+  const [content, setContent] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const preventContextMenu = (event) => event.preventDefault();
+    document.addEventListener("contextmenu", preventContextMenu, true);
+    return () => document.removeEventListener("contextmenu", preventContextMenu, true);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/content")
+      .then((response) => {
+        if (!response.ok) throw new Error(`Content request failed (${response.status})`);
+        return response.json();
+      })
+      .then(setContent)
+      .catch((reason) => setError(reason.message));
+  }, []);
+
+  if (error) {
+    return <main className="wrap"><h1>Server is down</h1><p role="alert">{error}</p></main>;
+  }
+  if (!content) {
+    return <main className="wrap"><p role="status">Loading...</p></main>;
+  }
+
+  const page = window.location.pathname.replace(/\/+$/, "");
+  const newsArticle = content.news.find((item) => item.url === page && item.body?.length);
+  if (newsArticle) {
+    document.title = `${newsArticle.title} - Coding University`;
+    return <NewsArticlePage content={content} item={newsArticle} />;
+  }
+  if (page === "/portal.html") return <PortalPage />;
+  if (page === "/staff-access.html") return <StaffAccessPage />;
+  if (page === "/staff.html") return <StaffPage />;
+  if (page === "/applicant.html") return <ApplicantPortalPage />;
+  if (page === "/faculty-evaluation.html") return <FacultyEvaluationPage />;
+  if (page === "/library-access.html") return <LibraryAccessPage />;
+  if (page === "/library-staff.html") return <LibraryStaffPage />;
+  if (page === "/library.html") return <LibraryCatalogPage content={content} />;
+  if (page === "/library-book.html") return <LibraryBookDetailsPage content={content} />;
+  if (page === "/applicant-access.html") return <ApplicantAccessPage />;
+  const studentAccess = page === "/student-access.html";
+  document.title = studentAccess ? "Students access - Coding University" : "Coding University - Manila";
+
+  return studentAccess ? (
+    <StudentAccessPage />
+  ) : (
+    <HomePage content={content} />
+  );
+}

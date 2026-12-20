@@ -1,0 +1,210 @@
+- name: Coding University
+  logo: /images/team-01.png
+  played: 10
+  wins: 10
+  draws: 0
+  losses: 0
+  points: 30
+- name: Obsidian Coast University
+  logo: /images/team-02.png
+  played: 10
+  wins: 8
+  draws: 2
+  losses: 0
+  points: 26
+- name: Skyforge Technical University
+  logo: /images/team-03.png
+  played: 10
+  wins: 8
+  draws: 0
+  losses: 2
+  points: 24
+- name: Emberfall Polytechnic
+  logo: /images/team-04.png
+  played: 10
+  wins: 6
+  draws: 4
+  losses: 0
+  points: 22
+- name: Silverpine University
+  logo: /images/team-05.png
+  played: 10
+  wins: 6
+  draws: 2
+  losses: 2
+  points: 20
+- name: Aurora Bay Institute
+  logo: /images/team-06.png
+  played: 10
+  wins: 6
+  draws: 0
+  losses: 4
+  points: 18
+- name: Ironvale University
+  logo: /images/team-07.png
+  played: 10
+  wins: 4
+  draws: 4
+  losses: 2
+  points: 16
+- name: Mooncrest University
+  logo: /images/team-08.png
+  played: 10
+  wins: 4
+  draws: 4
+  losses: 2
+  points: 16
+- name: Windmere Polytechnic
+  logo: /images/team-09.png
+  played: 10
+  wins: 4
+  draws: 2
+  losses: 4
+  points: 14
+- name: Cloudhaven University
+  logo: /images/team-10.png
+  played: 10
+  wins: 4
+  draws: 2
+  losses: 4
+  points: 14
+- name: Starfall Institute
+  logo: /images/team-11.png
+  played: 10
+  wins: 2
+  draws: 6
+  losses: 2
+  points: 12
+- name: Redstone University
+  logo: /images/team-12.png
+  played: 10
+  wins: 2
+  draws: 6
+  losses: 2
+  points: 12
+- name: Brightwater Polytechnic
+  logo: /images/team-13.png
+  played: 10
+  wins: 2
+  draws: 4
+  losses: 4
+  points: 10
+- name: Frostmere University
+  logo: /images/team-14.png
+  played: 10
+  wins: 2
+  draws: 4
+  losses: 4
+  points: 10
+- name: Kingsbridge Academy
+  logo: /images/team-15.png
+  played: 10
+  wins: 2
+  draws: 2
+  losses: 6
+  points: 8
+- name: Copperfield Institute
+  logo: /images/team-16.png
+  played: 10
+  wins: 2
+  draws: 2
+  losses: 6
+  points: 8
+- name: Northstar University
+  logo: /images/team-17.png
+  played: 10
+  wins: 2
+  draws: 2
+  losses: 6
+  points: 8
+- name: Southwind College
+  logo: /images/team-18.png
+  played: 10
+  wins: 2
+  draws: 0
+  losses: 8
+  points: 6
+- name: Cedarpoint University
+  logo: /images/team-19.png
+  played: 10
+  wins: 2
+  draws: 0
+  losses: 8
+  points: 6
+- name: Crystal Ridge Institute
+  logo: /images/team-20.png
+  played: 10
+  wins: 2
+  draws: 0
+  losses: 8
+  points: 6
+- name: Sunvale Polytechnic
+  logo: /images/team-21.png
+  played: 10
+  wins: 0
+  draws: 4
+  losses: 6
+  points: 4
+- name: Riverstone University
+  logo: /images/team-22.png
+  played: 10
+  wins: 0
+  draws: 4
+  losses: 6
+  points: 4
+- name: Highgarden Technical College
+  logo: /images/team-23.png
+  played: 10
+  wins: 0
+  draws: 4
+  losses: 6
+  points: 4
+- name: Bluepeak Institute
+  logo: /images/team-24.png
+  played: 10
+  wins: 0
+  draws: 2
+  losses: 8
+  points: 2
+- name: Silverport University
+  logo: /images/team-25.png
+  played: 10
+  wins: 0
+  draws: 2
+  losses: 8
+  points: 2
+- name: Greenfield Polytechnic
+  logo: /images/team-26.png
+  played: 10
+  wins: 0
+  draws: 2
+  losses: 8
+  points: 2
+- name: Ashford University
+  logo: /images/team-27.png
+  played: 10
+  wins: 0
+  draws: 0
+  losses: 10
+  points: 0
+- name: Goldcrest Institute
+  logo: /images/team-28.png
+  played: 10
+  wins: 0
+  draws: 0
+  losses: 10
+  points: 0
+- name: Misty Harbor University
+  logo: /images/team-29.png
+  played: 10
+  wins: 0
+  draws: 0
+  losses: 10
+  points: 0
+- name: Blackridge College
+  logo: /images/team-30.png
+  played: 10
+  wins: 0
+  draws: 0
+  losses: 10
+  points: 0

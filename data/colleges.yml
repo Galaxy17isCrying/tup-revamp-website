@@ -1,0 +1,6 @@
+- { code: COE, name: College of Engineering, url: "#" }
+- { code: COS, name: College of Science, url: "#" }
+- { code: CIT, name: College of Industrial Technology, url: "#" }
+- { code: CIE, name: College of Industrial Education, url: "#" }
+- { code: CAFA, name: College of Architecture and Fine Arts, url: "#" }
+- { code: CLA, name: College of Liberal Arts, url: "#" }

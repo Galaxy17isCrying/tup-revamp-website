@@ -1,0 +1,6 @@
+# Sample advisory. Shows under the header until its end date, then hides itself.
+# Delete this file when there is nothing active.
+id: classes-2026-12-11
+until: "2026-12-11"
+title: "No classes and regular office operations on Dec 11, 2026"
+url: "#"

@@ -1,0 +1,33 @@
+# Items with children open a panel. Child links and blurbs are samples.
+- { label: Home, url: "/" }
+- label: About
+  url: "#"
+  children:
+    - { label: "University profile", text: "History, vision and mission", url: "#" }
+    - { label: "Leadership", text: "Officers and administration", url: "#" }
+    - { label: "Campuses", text: "Manila, Cavite, Taguig, Visayas", url: "#" }
+    - { label: "Contact us", text: "Offices and directions", url: "#" }
+- label: Admission
+  url: "#"
+  children:
+    - { label: "How to apply", text: "Requirements and steps", url: "#" }
+    - { label: "Courses offered", text: "Programs by college", url: "#" }
+    - { label: "Scholarships and aid", text: "Financial assistance programs", url: "#" }
+    - { label: "Admission schedule", text: "Deadlines and exam dates", url: "#" }
+- label: Students
+  url: "#"
+  children:
+    - { label: "Student access", text: "Grades, enrollment, assessment", url: "student-access.html" }
+    - { label: "Registrar", text: "Records and certificates", url: "#" }
+    - { label: "Student affairs", text: "Organizations, guidance, services", url: "#" }
+    - { label: "Library", text: "Books and online resources", url: "library.html" }
+- label: Academics
+  url: "#"
+  children:
+    - { label: "Colleges", text: "Six colleges and their programs", url: "#" }
+    - { label: "Academic calendar", text: "Term dates and deadlines", url: "#" }
+    - { label: "Research and extension", text: "Projects, calls, publications", url: "#" }
+    - { label: "Graduate studies", text: "Master’s and doctoral programs", url: "#" }
+- { label: News, url: "#" }
+- { label: Offices, url: "#" }
+- { label: Procurement, url: "#" }

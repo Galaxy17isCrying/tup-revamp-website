@@ -1,0 +1,155 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import express from "express";
+import test from "node:test";
+import { clearCookie, getCookie, setCookie, sessionLifetimeSeconds } from "../backend/auth.mjs";
+import { createPool } from "../backend/database.mjs";
+import {
+  libraryApiRateLimit,
+  libraryReservationRateLimit,
+  libraryUploadRateLimit,
+  studentLoginRateLimit,
+} from "../backend/middleware/rate-limits.mjs";
+import { createCorsMiddleware, getCorsOrigins } from "../backend/middleware/cors.mjs";
+import { securityHeaders } from "../backend/middleware/security.mjs";
+
+test("self-signed TLS is refused for remote hosts and production", () => {
+  const previous = {
+    host: process.env.DB_HOST,
+    acceptSelfSigned: process.env.DB_SSL_ACCEPT_SELF_SIGNED,
+    environment: process.env.NODE_ENV,
+  };
+  process.env.DB_HOST = "db.example.test";
+  process.env.DB_SSL_ACCEPT_SELF_SIGNED = "true";
+  process.env.NODE_ENV = "development";
+
+  try {
+    assert.throws(() => createPool(), /allowed only for a local development database/);
+    process.env.DB_HOST = "127.0.0.1";
+    process.env.NODE_ENV = "production";
+    assert.throws(() => createPool(), /allowed only for a local development database/);
+  } finally {
+    if (previous.host === undefined) delete process.env.DB_HOST;
+    else process.env.DB_HOST = previous.host;
+    if (previous.acceptSelfSigned === undefined) delete process.env.DB_SSL_ACCEPT_SELF_SIGNED;
+    else process.env.DB_SSL_ACCEPT_SELF_SIGNED = previous.acceptSelfSigned;
+    if (previous.environment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous.environment;
+  }
+});
+
+test("session cookies are protected and cleared with matching attributes", () => {
+  const previousEnvironment = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  const headers = {};
+  const response = { setHeader: (name, value) => { headers[name] = value; } };
+
+  try {
+    setCookie(response, "cu_session", "safe-token");
+    assert.equal(
+      headers["Set-Cookie"],
+      `cu_session=safe-token; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sessionLifetimeSeconds}; Secure`,
+    );
+    clearCookie(response, "cu_session");
+    assert.equal(headers["Set-Cookie"], "cu_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0; Secure");
+  } finally {
+    if (previousEnvironment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnvironment;
+  }
+});
+
+test("library staff cookie is restricted to library staff endpoints", () => {
+  const headers = {};
+  const response = { setHeader: (name, value) => { headers[name] = value; } };
+  setCookie(response, "cu_library_staff", "safe-token", { path: "/api/library/staff" });
+  assert.match(headers["Set-Cookie"], /Path=\/api\/library\/staff; HttpOnly; SameSite=Strict/);
+  clearCookie(response, "cu_library_staff", { path: "/api/library/staff" });
+  assert.match(headers["Set-Cookie"], /Path=\/api\/library\/staff; HttpOnly; SameSite=Strict; Max-Age=0/);
+});
+
+test("malformed cookie encoding is treated as an opaque token", () => {
+  assert.equal(getCookie({ headers: { cookie: "cu_session=%" } }, "cu_session"), "%");
+});
+
+test("student login limiter returns 429 after ten requests in its window", async (context) => {
+  const app = express();
+  app.post("/login", studentLoginRateLimit, (_request, response) => response.sendStatus(204));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.closeAllConnections();
+    return new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  });
+
+  const address = server.address();
+  const url = `http://127.0.0.1:${address.port}/login`;
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const response = await fetch(url, { method: "POST" });
+    assert.equal(response.status, 204);
+  }
+  const limited = await fetch(url, { method: "POST" });
+  assert.equal(limited.status, 429);
+  assert.deepEqual(await limited.json(), { error: "Too many sign-in attempts. Try again in 15 minutes." });
+});
+
+test("CORS accepts only configured production HTTPS origins", () => {
+  assert.deepEqual([...getCorsOrigins("https://portal.example.test", "production")], ["https://portal.example.test"]);
+  assert.throws(() => getCorsOrigins("*", "production"), /invalid origin/);
+  assert.throws(() => getCorsOrigins("http://portal.example.test", "production"), /only HTTPS origins/);
+  assert.throws(() => getCorsOrigins("https://portal.example.test/path", "production"), /only HTTPS origins/);
+});
+
+test("Helmet headers and the CORS allowlist work together for API requests", async (context) => {
+  const app = express();
+  app.use(securityHeaders());
+  app.use(createCorsMiddleware({
+    origins: "https://portal.example.test",
+    environment: "production",
+  }));
+  app.get("/api/health", (_request, response) => response.json({ status: "ok" }));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.closeAllConnections();
+    return new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  });
+  const url = `http://127.0.0.1:${server.address().port}/api/health`;
+  const allowed = await fetch(url, { headers: { Origin: "https://portal.example.test" } });
+  assert.equal(allowed.headers.get("access-control-allow-origin"), "https://portal.example.test");
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  assert.match(allowed.headers.get("content-security-policy"), /style-src-attr 'unsafe-inline'/);
+  assert.match(allowed.headers.get("content-security-policy"), /img-src 'self' data: https:\/\/covers\.openlibrary\.org/);
+  assert.equal(allowed.headers.get("x-content-type-options"), "nosniff");
+
+  const denied = await fetch(url, { headers: { Origin: "https://untrusted.example.test" } });
+  assert.equal(denied.headers.get("access-control-allow-origin"), null);
+});
+
+test("library API, reservation, and upload endpoints have independent rate limits", async (context) => {
+  const app = express();
+  app.get("/library", libraryApiRateLimit, (_request, response) => response.sendStatus(204));
+  app.post("/reserve", libraryReservationRateLimit, (_request, response) => response.sendStatus(204));
+  app.post("/upload", libraryUploadRateLimit, (_request, response) => response.sendStatus(204));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.closeAllConnections();
+    return new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    assert.equal((await fetch(`${base}/library`)).status, 204);
+  }
+  assert.equal((await fetch(`${base}/library`)).status, 429);
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    assert.equal((await fetch(`${base}/reserve`, { method: "POST" })).status, 204);
+  }
+  assert.equal((await fetch(`${base}/reserve`, { method: "POST" })).status, 429);
+
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    assert.equal((await fetch(`${base}/upload`, { method: "POST" })).status, 204);
+  }
+  assert.equal((await fetch(`${base}/upload`, { method: "POST" })).status, 429);
+});

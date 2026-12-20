@@ -1,0 +1,32 @@
+# "I'm a…" picker. All links are samples: confirm them with the offices that own them.
+- id: applicant
+  label: Applicant
+  links:
+    - { title: "Student applicant access", text: "Apply and track your application", url: "applicant-access.html", icon: user-plus }
+    - { title: "Courses offered", text: "Programs by college", url: "#", icon: list }
+    - { title: "Admission requirements", text: "Documents and steps", url: "#", icon: file }
+    - { title: "Pay fees", text: "Online payment", url: "#", icon: card }
+- id: student
+  label: Student
+  links:
+    - { title: "Students access", text: "Grades, enrollment, assessment", url: "student-access.html", icon: cap }
+    - { title: "Class schedule", text: "This semester’s classes", url: "#", icon: calendar }
+    - { title: "Pay fees", text: "Online payment", url: "#", icon: card }
+    - { title: "Registrar requests", text: "Records, certificates, forms", url: "#", icon: file }
+    - { title: "Library", text: "Books and online resources", url: "library.html", icon: book }
+    - { title: "Scholarships and clearance", text: "Aid programs and sign-offs", url: "#", icon: check }
+- id: faculty
+  label: Faculty
+  links:
+    - { title: "Faculty access", text: "Class lists and grading", url: "staff-access.html", icon: monitor }
+    - { title: "Grade submission deadlines", text: "What is due and when", url: "#", icon: calendar }
+    - { title: "Call for research proposals", text: "Open calls and guidelines", url: "#", icon: flask }
+    - { title: "Forms and templates", text: "Syllabus, requests, reports", url: "#", icon: file }
+- id: staff
+  label: Staff
+  links:
+    - { title: "Registrar and deans", text: "Subjects, sections, accounts", url: "staff-access.html", icon: file }
+    - { title: "Email and helpdesk", text: "Accounts and IT support", url: "#", icon: mail }
+    - { title: "DTR and payroll", text: "Time records and payslips", url: "#", icon: clock }
+    - { title: "HR forms and memos", text: "Leave, requests, issuances", url: "#", icon: file }
+    - { title: "Procurement and bids", text: "Bids opportunity", url: "#", icon: briefcase }

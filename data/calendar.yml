@@ -1,0 +1,9 @@
+# Dates from Dec 14 on are samples; replace with the official calendar.
+- { dates: "Oct 12–17", start: "2026-10-12", end: "2026-10-17", title: "Midterm examination" }
+- { dates: "Oct 21–23", start: "2026-10-21", end: "2026-10-23", title: "Academic and mental health break" }
+- { dates: "Nov 9–21", start: "2026-11-09", end: "2026-11-21", title: "Application for graduation" }
+- { dates: "Nov 16–21", start: "2026-11-16", end: "2026-11-21", title: "Final examination (graduating)" }
+- { dates: "Nov 23–28", start: "2026-11-23", end: "2026-11-28", title: "Final examination (non-graduating)" }
+- { dates: "Dec 14–Jan 3", start: "2026-12-14", end: "2027-01-03", title: "Semester break" }
+- { dates: "Jan 5–16", start: "2027-01-05", end: "2027-01-16", title: "Enrollment, 2nd semester" }
+- { dates: "Jan 18", start: "2027-01-18", end: "2027-01-18", title: "Start of classes, 2nd semester" }
