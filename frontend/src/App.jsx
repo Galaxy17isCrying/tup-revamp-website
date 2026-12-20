@@ -16,6 +16,7 @@ import LibraryBookDetailsPage from "./components/LibraryBookDetailsPage";
 export default function App() {
   const [content, setContent] = useState(null);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const preventContextMenu = (event) => event.preventDefault();
@@ -24,20 +25,51 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    const loadingStartedAt = Date.now();
+
     fetch("/api/content")
       .then((response) => {
         if (!response.ok) throw new Error(`Content request failed (${response.status})`);
         return response.json();
       })
-      .then(setContent)
-      .catch((reason) => setError(reason.message));
+      .then((data) => {
+        if (!cancelled) setContent(data);
+      })
+      .catch((reason) => {
+        if (!cancelled) setError(reason.message);
+      })
+      .finally(() => {
+        const remainingTime = Math.max(0, 900 - (Date.now() - loadingStartedAt));
+        window.setTimeout(() => {
+          if (!cancelled) setIsLoading(false);
+        }, remainingTime);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  if (isLoading) {
+    return (
+      <main className="site-loading" role="status" aria-label="Loading Coding University">
+        <div className="site-loading-content">
+          <div className="site-loading-emblem">
+            <img src="/images/crest.png" alt="" />
+          </div>
+          <p className="site-loading-kicker">Welcome to</p>
+          <h1>Coding University</h1>
+          <p className="site-loading-campus">Manila</p>
+          <div className="site-loading-progress" aria-hidden="true"><span /></div>
+          <p className="site-loading-message">Preparing your campus experience</p>
+        </div>
+      </main>
+    );
+  }
 
   if (error) {
     return <main className="wrap"><h1>Server is down</h1><p role="alert">{error}</p></main>;
-  }
-  if (!content) {
-    return <main className="wrap"><p role="status">Loading...</p></main>;
   }
 
   const page = window.location.pathname.replace(/\/+$/, "");
