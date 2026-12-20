@@ -1,4 +1,4 @@
-PLEASE READ
+PLEASE READ CAREFULLY
 
 
 # Coding University website (redesign prototype)
