@@ -1,4 +1,6 @@
-<<<<<<< HEAD
+PLEASE READ
+
+
 # Coding University website (redesign prototype)
 
 React 18, Vite, JavaScript, HTML and CSS on the frontend. Node.js and Express on the backend. Nodemon restarts the API during development.
