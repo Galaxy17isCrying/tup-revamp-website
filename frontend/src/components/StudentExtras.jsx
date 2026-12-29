@@ -83,6 +83,12 @@ export function Enrollment() {
   const groups = [1, 2, 3, 4].flatMap((y) => [1, 2].map((term) => ({ y, term, rows: curriculum.subjects.filter((r) => r.year === y && r.term === term) }))).filter((g) => g.rows.length);
   return (
     <>
+      <dl className="pstats">
+        <div><dd>{subjects.length}</dd><dt>Subjects this term</dt></div>
+        <div><dd>{units}</dd><dt>Units this term</dt></div>
+        <div><dd>{t.earned}<span className="of"> / {t.required}</span></dd><dt>Units earned</dt></div>
+        <div><dd>{t.failed + t.inc + t.dropped}</dd><dt>To retake or complete</dt></div>
+      </dl>
       <section className="psec" aria-labelledby="cor-h">
         <div className="sec-head"><h2 id="cor-h">Certificate of registration</h2><button className="ghost mini" type="button" onClick={() => window.print()}>Print</button></div>
         <div className="cor">

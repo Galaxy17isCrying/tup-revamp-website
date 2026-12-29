@@ -25,7 +25,7 @@ export function Header({ data }) {
   return (
     <header className="top">
       <div className="wrap bar">
-        <a className="brand" href="/" aria-label="Coding University Manila home"><img className="mark" src="/crest.png" alt="" /><span><b>Coding University</b><small>Manila</small></span></a>
+        <a className="brand" href="/" aria-label="Coding University Manila home"><img className="mark" src="/images/crest-3d.png" alt="" /><span><b>Coding University</b><small>Manila</small></span></a>
         <nav id="nav" aria-label="Main">
           <ul>
             {data.nav.map((item) => (

@@ -1,6 +1,400 @@
-- { code: COE, name: College of Engineering, url: "#" }
-- { code: COS, name: College of Science, url: "#" }
-- { code: CIT, name: College of Industrial Technology, url: "#" }
-- { code: CIE, name: College of Industrial Education, url: "#" }
-- { code: CAFA, name: College of Architecture and Fine Arts, url: "#" }
-- { code: CLA, name: College of Liberal Arts, url: "#" }
+- code: COE
+  name: Ironspire College of Engineering
+  url: /college.html?c=COE
+  color: '#8c1c13'
+  style: gable
+  tagline: Draw it, stress it, build it.
+  programs:
+  - BS Civil Engineering
+  - BS Electrical Engineering
+  - BS Mechanical Engineering
+  - BS Computer Engineering
+  - BS Electronics Engineering
+  - BS Industrial Engineering
+  - BS Chemical Engineering
+  - Master of Engineering
+  history:
+  - year: 1978
+    title: Founding
+    text: Ironspire College of Engineering opened in a converted motor pool with 42 students and five teachers. Its first course was surveying, and classes ran into the evening so working students could
+      attend.
+  - year: 1982
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Ironspire alumni teaching the next generation.
+  - year: 1987
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 1992
+    title: Materials Testing Laboratory
+    text: The Materials Testing Laboratory opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 1997
+    title: Community partnership
+    text: A formal agreement with the city engineering office began regular internships and extension projects.
+  - year: 2003
+    title: National recognition
+    text: Students brought home a national bridge-design title, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 8 programs and continues to build on its commitment to safe and lasting infrastructure.
+  goals:
+  - Prepare graduates who design safe, useful structures and machines.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Dr. Ramil V. Ostrante
+  officials:
+  - role: College Secretary
+    name: Engr. Liza M. Corvane
+    dept: COE
+  - role: Head
+    name: Engr. Paolo D. Herrase
+    dept: Civil Engineering Department
+  - role: Head
+    name: Engr. Mira S. Quelvan
+    dept: Electrical Engineering Department
+  - role: Head
+    name: Dr. Nestor B. Ilagrande
+    dept: Mechanical Engineering Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to safe and lasting infrastructure and service to their communities.
+  vision: A leading college in the region, known for safe and lasting infrastructure and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion
+- code: COS
+  name: Starfall College of Science
+  url: /college.html?c=COS
+  color: '#14417a'
+  style: dome
+  tagline: Question, test, repeat.
+  programs:
+  - BS Computer Science
+  - BS Information Technology
+  - BS Applied Physics
+  - BS Environmental Science
+  - BS Mathematics
+  - BS Chemistry
+  - BS Data Science
+  - BS Information Systems
+  - MS Applied Mathematics
+  history:
+  - year: 1995
+    title: Founding
+    text: Starfall College of Science opened in two borrowed classrooms with 42 students and five teachers. Its first course was general chemistry, and classes ran into the evening so working students could
+      attend.
+  - year: 1999
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Starfall alumni teaching the next generation.
+  - year: 2004
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 2009
+    title: Central Science Laboratory
+    text: The Central Science Laboratory opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 2014
+    title: Community partnership
+    text: A formal agreement with the regional weather station began regular internships and extension projects.
+  - year: 2020
+    title: National recognition
+    text: Students brought home a national science research award, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 9 programs and continues to build on its commitment to curiosity backed by evidence.
+  goals:
+  - Prepare graduates who ask sharp questions and test the answers.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Dr. Celine A. Marovilla
+  officials:
+  - role: College Secretary
+    name: Dr. Joren P. Valdecast
+    dept: COS
+  - role: Head
+    name: Prof. Anika R. Delmaro
+    dept: Computer Science Department
+  - role: Head
+    name: Dr. Tobias N. Ferrand
+    dept: Applied Physics Department
+  - role: Head
+    name: Prof. Ysa L. Brontera
+    dept: Environmental Science Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to curiosity backed by evidence and service to their communities.
+  vision: A leading college in the region, known for curiosity backed by evidence and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion
+- code: CIT
+  name: Copperforge College of Industrial Technology
+  url: /college.html?c=CIT
+  color: '#8a4b08'
+  style: sawtooth
+  tagline: Skill you can put to work.
+  programs:
+  - BS Automotive Technology
+  - BS Electronics Technology
+  - BS Culinary Technology
+  - BS Mechatronics Technology
+  - BS Welding and Fabrication Technology
+  - BS Apparel and Fashion Technology
+  - BS Power Plant Technology
+  history:
+  - year: 1981
+    title: Founding
+    text: Copperforge College of Industrial Technology opened in a tin-roofed workshop with 42 students and five teachers. Its first course was machine shop practice, and classes ran into the evening so
+      working students could attend.
+  - year: 1985
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Copperforge alumni teaching the next generation.
+  - year: 1990
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 1995
+    title: Advanced Fabrication Center
+    text: The Advanced Fabrication Center opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 2000
+    title: Community partnership
+    text: A formal agreement with local manufacturers began regular internships and extension projects.
+  - year: 2006
+    title: National recognition
+    text: Students brought home a sweep of the regional skills olympics, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 7 programs and continues to build on its commitment to hands-on competence.
+  goals:
+  - Prepare graduates who master practical skills that industry needs.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Prof. Dante R. Kalvessa
+  officials:
+  - role: College Secretary
+    name: Prof. Irene T. Sombrano
+    dept: CIT
+  - role: Head
+    name: Engr. Marlo C. Pedrazo
+    dept: Automotive Technology Department
+  - role: Head
+    name: Prof. Kyla J. Montrel
+    dept: Electronics Technology Department
+  - role: Head
+    name: Chef Aron M. Luzarde
+    dept: Culinary Technology Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to hands-on competence and service to their communities.
+  vision: A leading college in the region, known for hands-on competence and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion
+- code: CIE
+  name: Lanternway College of Industrial Education
+  url: /college.html?c=CIE
+  color: '#1f5c3f'
+  style: tower
+  tagline: Teach the makers of tomorrow.
+  programs:
+  - BS Technology Education
+  - BS Home Economics Education
+  - BS Technical Teacher Education
+  - BS Industrial Arts Education
+  - BS ICT Education
+  - Certificate in Professional Teaching
+  - MA in Technology Education
+  history:
+  - year: 1983
+    title: Founding
+    text: Lanternway College of Industrial Education opened in a single lecture hall with 42 students and five teachers. Its first course was industrial arts teaching, and classes ran into the evening so
+      working students could attend.
+  - year: 1987
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Lanternway alumni teaching the next generation.
+  - year: 1992
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 1997
+    title: Demonstration Teaching Center
+    text: The Demonstration Teaching Center opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 2002
+    title: Community partnership
+    text: A formal agreement with public vocational high schools began regular internships and extension projects.
+  - year: 2008
+    title: National recognition
+    text: Students brought home a top national rating in the teachers' licensure exam, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 7 programs and continues to build on its commitment to patient and skilled teaching.
+  goals:
+  - Prepare graduates who teach technical subjects with patience and skill.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Dr. Felisa G. Armendra
+  officials:
+  - role: College Secretary
+    name: Prof. Noel K. Bastiero
+    dept: CIE
+  - role: Head
+    name: Prof. Dahlia V. Ocampel
+    dept: Technology Education Department
+  - role: Head
+    name: Dr. Ruel S. Tanvera
+    dept: Home Economics Education Department
+  - role: Head
+    name: Prof. Mina E. Roquelle
+    dept: Technical Teacher Education Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to patient and skilled teaching and service to their communities.
+  vision: A leading college in the region, known for patient and skilled teaching and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion
+- code: CAFA
+  name: Amberleaf College of Architecture and Fine Arts
+  url: /college.html?c=CAFA
+  color: '#6b2160'
+  style: arches
+  tagline: Shape space, light and form.
+  programs:
+  - BS Architecture
+  - Bachelor of Fine Arts
+  - BS Graphic Design
+  - BS Interior Design
+  - BS Industrial Design
+  - BS Multimedia Arts
+  - BS Landscape Architecture
+  history:
+  - year: 1987
+    title: Founding
+    text: Amberleaf College of Architecture and Fine Arts opened in an attic drafting room with 42 students and five teachers. Its first course was architectural drafting, and classes ran into the evening
+      so working students could attend.
+  - year: 1991
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Amberleaf alumni teaching the next generation.
+  - year: 1996
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 2001
+    title: Design Studio Complex
+    text: The Design Studio Complex opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 2006
+    title: Community partnership
+    text: A formal agreement with heritage conservation groups began regular internships and extension projects.
+  - year: 2012
+    title: National recognition
+    text: Students brought home first place in a national design competition, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 7 programs and continues to build on its commitment to design that serves people.
+  goals:
+  - Prepare graduates who shape spaces and images that serve people.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Ar. Lucan M. Estrivo
+  officials:
+  - role: College Secretary
+    name: Ar. Pia D. Valmonte
+    dept: CAFA
+  - role: Head
+    name: Ar. Hugo F. Senadrin
+    dept: Architecture Department
+  - role: Head
+    name: Prof. Alma R. Cirelle
+    dept: Fine Arts Department
+  - role: Head
+    name: Prof. Enzo B. Larquin
+    dept: Graphic Design Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to design that serves people and service to their communities.
+  vision: A leading college in the region, known for design that serves people and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion
+- code: CLA
+  name: Harborlight College of Liberal Arts
+  url: /college.html?c=CLA
+  color: '#0f5661'
+  style: columns
+  tagline: Read widely. Argue well.
+  programs:
+  - BS Accountancy
+  - BS Business Management
+  - BS Hospitality Management
+  - BA Communication
+  - BS Tourism Management
+  - BS Entrepreneurship
+  - BA Political Science
+  - BS Psychology
+  history:
+  - year: 1996
+    title: Founding
+    text: Harborlight College of Liberal Arts opened in a rented reading room with 42 students and five teachers. Its first course was business correspondence, and classes ran into the evening so working
+      students could attend.
+  - year: 2000
+    title: First graduates
+    text: The pioneer class finished its studies. Many returned as instructors, starting a tradition of Harborlight alumni teaching the next generation.
+  - year: 2005
+    title: A permanent home
+    text: The college moved into its own building. Students and faculty carried equipment across campus by hand, a day still retold at homecoming.
+  - year: 2010
+    title: Language and Media Center
+    text: The Language and Media Center opened, giving students room for practical work and faculty a base for their first funded research.
+  - year: 2015
+    title: Community partnership
+    text: A formal agreement with community cooperatives began regular internships and extension projects.
+  - year: 2021
+    title: National recognition
+    text: Students brought home a national debate championship, drawing applicants from outside the region.
+  - year: 2020
+    title: Learning through disruption
+    text: Classes shifted online and to take-home kits. Faculty lent equipment and ran small-group consultations so students could stay enrolled.
+  - year: 2026
+    title: Today
+    text: The college offers 8 programs and continues to build on its commitment to clear thought and fair leadership.
+  goals:
+  - Prepare graduates who think clearly, write well and lead fairly.
+  - Support research that answers local problems.
+  - Serve nearby communities through extension work.
+  dean: Dr. Ofelia N. Brisandro
+  officials:
+  - role: College Secretary
+    name: Prof. Gavin A. Meridel
+    dept: CLA
+  - role: Head
+    name: Prof. Sari T. Kuvanta
+    dept: Business Management Department
+  - role: Head
+    name: Dr. Leon P. Abrante
+    dept: Hospitality Management Department
+  - role: Head
+    name: Prof. Tala M. Verisse
+    dept: Communication Department
+  mission: To provide accessible, practical and research-informed education that forms graduates committed to clear thought and fair leadership and service to their communities.
+  vision: A leading college in the region, known for clear thought and fair leadership and for graduates who improve the lives of others.
+  values:
+  - Integrity
+  - Excellence
+  - Service
+  - Innovation
+  - Inclusion

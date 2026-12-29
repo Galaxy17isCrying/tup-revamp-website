@@ -21,17 +21,26 @@ export default function ApplicantAccessPage() {
         <h1>Applicants access module</h1>
         <p>Sign in to track your application or begin a new admission application.</p>
       </div></div>
-      <ApplicantLogin />
+      <ApplicantLogin colleges={content.colleges} />
     </SiteLayout>
   );
 }
 
-function ApplicantLogin() {
+const RULES = [
+  ["12 or more characters", (p) => p.length >= 12],
+  ["Upper and lower case", (p) => /[a-z]/.test(p) && /[A-Z]/.test(p)],
+  ["A number", (p) => /\d/.test(p)],
+  ["A symbol", (p) => /[^A-Za-z0-9]/.test(p)],
+];
+
+function ApplicantLogin({ colleges }) {
   const [values, setValues] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showApply, setShowApply] = useState(false);
+  const [showApply, setShowApply] = useState(location.hash === "#apply");
+  const [applyError, setApplyError] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [reference, setReference] = useState("");
   const usernameRef = useRef(null);
@@ -78,6 +87,9 @@ function ApplicantLogin() {
   const apply = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    setApplyError("");
+    if (RULES.some(([, ok]) => !ok(form.get("password")))) return setApplyError("Your password does not meet all the rules below.");
+    if (form.get("password") !== form.get("confirm")) return setApplyError("The two passwords do not match.");
     setBusy(true);
     try {
       const response = await fetch("/api/applicant/register", {
@@ -99,7 +111,7 @@ function ApplicantLogin() {
       setReference(result.referenceNumber);
       setApplicationSubmitted(true);
     } catch (reason) {
-      setError(reason.message || "Unable to create application.");
+      setApplyError(reason.message || "Unable to create application.");
     } finally {
       setBusy(false);
     }
@@ -150,19 +162,21 @@ function ApplicantLogin() {
             <div className="applicant-success" role="status">
               <strong>Application submitted</strong>
               <p>Your application reference is <b>{reference}</b> and your username is <b>{values.username}</b>. Sign in on the left with the password you just chose to upload your documents and track your status.</p>
-              <button type="button" className="ghost" onClick={() => setApplicationSubmitted(false)}>Start another application</button>
+              <button type="button" className="ghost" onClick={() => { setNewPassword(""); setApplicationSubmitted(false); }}>Start another application</button>
             </div>
           ) : (
             <form onSubmit={apply}>
               <div className="applicant-form-grid">
-                <div className="field"><label htmlFor="apply-first">First name</label><input id="apply-first" name="firstName" required /></div>
-                <div className="field"><label htmlFor="apply-last">Last name</label><input id="apply-last" name="lastName" required /></div>
-                <div className="field"><label htmlFor="apply-email">Email address</label><input id="apply-email" name="email" type="email" required /></div>
-                <div className="field"><label htmlFor="apply-password">Password</label><input id="apply-password" name="password" type="password" autoComplete="new-password" minLength="12" required /><p className="hint">12+ characters with upper and lower case, a number and a symbol.</p></div>
+                <div className="field"><label htmlFor="apply-first">First name</label><input id="apply-first" name="firstName" autoComplete="given-name" autoFocus required /></div>
+                <div className="field"><label htmlFor="apply-last">Last name</label><input id="apply-last" name="lastName" autoComplete="family-name" required /></div>
+                <div className="field"><label htmlFor="apply-email">Email address</label><input id="apply-email" name="email" type="email" autoComplete="email" required /></div>
+                <div className="field"><label htmlFor="apply-password">Password</label><input id="apply-password" name="password" type="password" autoComplete="new-password" maxLength="128" aria-describedby="apply-rules" onChange={(event) => setNewPassword(event.target.value)} required /><ul id="apply-rules" className="pw-rules">{RULES.map(([label, ok]) => <li key={label} className={ok(newPassword) ? "met" : ""}>{label}<span className="sr-only">{ok(newPassword) ? " (met)" : " (not met)"}</span></li>)}</ul></div>
+                <div className="field"><label htmlFor="apply-confirm">Confirm password</label><input id="apply-confirm" name="confirm" type="password" autoComplete="new-password" maxLength="128" required /></div>
                 <div className="field"><label htmlFor="apply-type">Application type</label><select id="apply-type" name="applicationType" defaultValue="freshman"><option value="freshman">Freshman (senior high school graduate)</option><option value="transfer">Transfer (from another college)</option></select></div>
-                <div className="field"><label htmlFor="apply-program">Preferred program</label><select id="apply-program" name="program" required defaultValue=""><option value="" disabled>Select a program</option><option>BS Information Technology</option><option>BS Computer Engineering</option><option>BS Accountancy</option><option>BS Architecture</option></select></div>
+                <div className="field"><label htmlFor="apply-program">Preferred program</label><select id="apply-program" name="program" required defaultValue=""><option value="" disabled>Select a program</option>{colleges.map((c) => <optgroup key={c.code} label={c.name}>{c.programs.map((p) => <option key={p}>{p}</option>)}</optgroup>)}</select></div>
               </div>
-              <button className="primary" type="submit">Create application</button>
+              {applyError && <p className="err" role="alert">{applyError}</p>}
+              <button className="primary" type="submit" disabled={busy}>{busy ? "Creating..." : "Create application"}</button>
             </form>
           )}
         </section>

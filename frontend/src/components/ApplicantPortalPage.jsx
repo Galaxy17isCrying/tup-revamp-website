@@ -122,6 +122,17 @@ function ApplicantOverview({ portal }) {
         <article><p>Entrance exam</p><h3>{exam?.overall_score ? `${Number(exam.overall_score).toFixed(1)}%` : exam?.exam_date ? longDate(exam.exam_date) : "Not scheduled"}</h3><span>Minimum {Number(exam?.passing_score || 75)}%</span></article>
         <article><p>Documents</p><h3>{verified}/{requirements.length} verified</h3><Meter value={verified} max={requirements.length} label="Documents verified" /></article>
       </div>
+      {["qualified", "enrolled"].includes(a.status) && (
+        <section className="applicant-section">
+          <div className="applicant-section-heading"><p>ENROLLMENT</p><h2>From admission to your first class</h2></div>
+          <ol className="enroll-steps">
+            <li><b>Get your student number</b><span>{a.student_number || "The Registrar will send it to you."}</span></li>
+            <li><b>Get your temporary password</b><span>The Registrar gives it to you with enrollment instructions.</span></li>
+            <li><b>Sign in as a student</b><span><a href="/student-access.html">Students access</a></span></li>
+            <li><b>Check your registration</b><span>Open the Enrollment tab to see your subjects.</span></li>
+          </ol>
+        </section>
+      )}
       <section className="applicant-section">
         <div className="applicant-section-heading"><p>NEXT STEPS</p><h2>What to do now</h2></div>
         {todo.length === 0 ? <p className="panel soon">Nothing else is needed from you right now. We will message you when something changes.</p> : <ul className="attention">{todo.map(([label, t]) => <li key={label}><a href={`#${encodeURIComponent(t)}`}><span>{label}</span><i aria-hidden="true">→</i></a></li>)}</ul>}
