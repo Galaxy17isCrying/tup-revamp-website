@@ -1391,3 +1391,102 @@ tr.edited td{background:color-mix(in srgb,var(--gold) 14%,var(--surface))!import
   .library-saved-book{grid-template-columns:72px minmax(0,1fr);padding:12px}
 }
 @media (prefers-reduced-motion:reduce){.library-book{transition:none}.library-book:hover{transform:none}}
+
+.enroll-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;list-style:none;margin:0;padding:0;counter-reset:step}
+.enroll-steps li{counter-increment:step;padding:20px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r)}
+.enroll-steps li::before{content:counter(step);display:block;font:800 1.8rem var(--head);color:var(--link)}
+.enroll-steps b,.enroll-steps span{display:block}
+.enroll-steps span{color:var(--muted);font-size:.95rem}
+.enroll-steps a{color:var(--link)}
+.hero .hero-cta{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+.hero-fig img.crest-3d{max-width:380px;margin:auto;border:0;border-radius:0;animation:crest-float 6s ease-in-out infinite}
+@keyframes crest-float{50%{transform:translateY(-10px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){.hero-fig img.crest-3d{animation:none}}
+.pw-rules{list-style:none;margin:8px 0 0;padding:0;font-size:.85rem;color:var(--muted)}
+.pw-rules li::before{content:"○ "}
+.pw-rules li.met{color:var(--ink);font-weight:600}
+.pw-rules li.met::before{content:"✓ "}
+
+.site-loading-progress span{width:100%;transform-origin:left;animation:site-loading-fill .9s ease-out both}
+@keyframes site-loading-fill{from{transform:scaleX(0)}}
+.site-loading .site-loading-progress span{animation-duration:5.5s}
+@media (prefers-reduced-motion:reduce){.site-loading-progress span{width:100%;animation:site-loading-fill .9s linear both}}
+.site-skyline{position:absolute;z-index:-1;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;opacity:.3}
+.site-skyline .building{flex:1;min-width:0;max-width:220px}
+.college-banners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;list-style:none;margin:0;padding:0}
+.college-banners a{display:grid;grid-template-columns:36% auto 1fr;align-items:center;gap:10px;height:100%;min-height:112px;padding-right:12px;overflow:hidden;border-radius:var(--r);background:linear-gradient(100deg,#2b2226 30%,var(--c));color:#fff;text-decoration:none;text-transform:uppercase}
+.college-banners a:hover{filter:brightness(1.15)}
+.college-banners .building{align-self:end;width:100%}
+.college .seal,.college-banners .seal{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:4px dashed #f4c542;background:#fff;color:var(--c);font:800 .8rem var(--head)}
+.college-hero{background:var(--c);color:#fff;padding:48px 0}
+.college-hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:center}
+.college-hero h1{margin:14px 0 8px}
+.college-hero p{margin:0 0 20px}
+.college-body{padding-top:32px;padding-bottom:40px}
+.college-body h2{margin:24px 0 14px}
+.college-programs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.college-programs li{padding:22px;background:var(--surface);border:2px solid var(--c);font-weight:700}
+.college-gable .college-hero{background-image:linear-gradient(#fff2 1px,transparent 1px),linear-gradient(90deg,#fff2 1px,transparent 1px);background-size:28px 28px}
+.college-dome .college-hero{background-image:repeating-radial-gradient(circle at 80% 50%,transparent 0 38px,#fff2 39px 40px)}
+.college-dome .college-programs li{border-radius:999px;text-align:center}
+.college-sawtooth .college-hero{border-bottom:16px solid;border-image:repeating-linear-gradient(45deg,#f4c542 0 16px,#222 16px 32px) 16}
+.college-sawtooth .college-programs li{font-family:monospace;border-width:0 0 0 12px}
+.college-tower .college-hero{box-shadow:inset 0 0 0 14px #8a5a2b}
+.college-tower .college-programs li{border-style:dashed;border-radius:12px}
+.college-arches .college-hero{border-radius:0 0 50% 50%/0 0 60px 60px}
+.college-arches .college-hero h1,.college-arches .college-programs li{font-family:Georgia,serif;font-style:italic}
+.college-arches .college-programs li{border-radius:120px 120px 0 0;padding-top:48px;text-align:center}
+.college-columns .college-hero{background-image:repeating-linear-gradient(90deg,#fff1 0 24px,transparent 24px 72px)}
+.college-columns .college-programs{grid-template-columns:1fr}
+.college-columns .college-programs li{border-width:0 0 2px;font:600 1.3rem Georgia,serif}
+
+.gazette{--paper:#f6efdd;--print:#1d1714;--red:#8c1c13;padding:24px;background:var(--paper) radial-gradient(#0000000d 1px,transparent 1px) 0 0/5px 5px;color:var(--print);border:1px solid #c9bc9c;box-shadow:6px 6px 0 #c9bc9c,12px 12px 0 #a8997a55}
+.gz-mast{text-align:center;border-bottom:6px double var(--print);padding-bottom:10px}
+.gz-mast h2{margin:4px 0;font:900 clamp(2.2rem,8vw,5rem)/1 "Old English Text MT",Georgia,serif}
+.gz-mast p{margin:0;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+.gz-ticker{overflow:hidden;white-space:nowrap;background:var(--print);color:var(--paper);padding:8px 0;margin-top:8px}
+.gz-ticker div{display:inline-block;animation:gz-run 60s linear infinite}
+.gz-ticker span{margin-right:36px}
+.gz-ticker:hover div{animation-play-state:paused}
+@keyframes gz-run{from{transform:translateX(20%)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.gz-ticker{display:none}}
+.gz-desks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+.gz-desks button,.gz-more{min-height:44px;padding:0 18px;border:2px solid var(--print);background:none;color:var(--print);font:700 .9rem Georgia,serif;cursor:pointer}
+.gz-desks button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.gazette h3{margin:4px 0 8px;font-family:Georgia,serif;line-height:1.2}
+.gazette h3 a{color:var(--print);text-decoration:none}
+.gazette h3 a:hover{color:var(--red);text-decoration:underline}
+.gazette img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#2b2422;filter:sepia(.55);transition:filter .3s}
+.gazette article:hover img,.gazette article:focus-within img{filter:none}
+.gazette time{font-size:.8rem;font-style:italic}
+.gz-kicker{margin:8px 0 0;color:var(--red);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.gz-lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:24px;align-content:start;padding-bottom:20px;border-bottom:2px solid var(--print)}
+.gz-lead img{grid-row:span 3}
+.gz-lead h3{font-size:clamp(1.6rem,3.5vw,2.6rem)}
+.gz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px;padding:22px 0}
+.gz-clip{padding:12px;background:#fffaf0;box-shadow:0 3px 10px #0002;transform:rotate(-.8deg);transition:transform .2s}
+.gz-clip:nth-child(even){transform:rotate(.9deg)}
+.gz-clip:hover,.gz-clip:focus-within{transform:rotate(0) translateY(-4px)}
+.gz-more{display:block;margin:auto}
+
+.college-intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--c,#2b2226)}
+.college-intro video{width:100%;height:100%;object-fit:contain}
+.college-intro button{position:absolute;right:20px;bottom:20px;min-height:44px;padding:0 20px;border:1px solid #fff;border-radius:8px;background:#0006;color:#fff;cursor:pointer}
+.college-info{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:850px){.college-info{grid-template-columns:minmax(0,1fr)}}
+.college-info article{background:var(--surface);border:1px solid var(--line);padding:8px 28px 24px;line-height:1.9}
+.dean-card{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:16px;background:linear-gradient(115deg,var(--c) 34%,var(--surface) 34.2%);border:1px solid var(--line)}
+.dean-card .avatar{width:110px;height:110px;flex:none}
+.dean-card b,.dean-card span{display:block}
+.officials{width:100%;border-collapse:collapse;background:var(--surface);font-size:.9rem}
+.officials caption{text-align:left;font-weight:800;padding:14px;background:var(--surface)}
+.officials th,.officials td{padding:12px;border-top:1px solid var(--line);text-align:left}
+.officials td:first-child{display:flex;align-items:center;gap:10px}
+.officials .avatar{width:48px;height:48px;flex:none}
+.officials small,.officials b{display:block}
+
+.timeline{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid var(--c)}
+.timeline li{position:relative;padding-bottom:12px}
+.timeline li::before{content:"";position:absolute;left:-30px;top:8px;width:13px;height:13px;border-radius:50%;background:#f4c542;border:2px solid var(--c)}
+.timeline time{font:800 1.5rem var(--head);color:var(--link)}
+.timeline h3,.timeline p{margin:0}

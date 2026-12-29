@@ -9,7 +9,7 @@ export const manilaDate = () => new Date().toLocaleDateString("en-CA", { timeZon
 // Latin honors by weighted average (1.00 is best). The registrar still verifies them.
 export const honors = (gwa) => (gwa === null ? null : gwa <= 1.2 ? "Summa Cum Laude" : gwa <= 1.45 ? "Magna Cum Laude" : gwa <= 1.75 ? "Cum Laude" : null);
 
-// Every curriculum subject with the student's latest attempt at it.
+// Every curriculum subject with the student's latest attempt at it. 9
 // shortcut: the university has one program today, so the whole subjects table is the curriculum. Scope it by program when a second one is added.
 export async function curriculumStatus(pool, studentId) {
   const { sy, term } = currentTerm();
