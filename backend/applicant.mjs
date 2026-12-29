@@ -108,7 +108,7 @@ export function applicantRouter(pool) {
 
   router.post("/login", studentLoginRateLimit, async (request, response) => {
     const { username, password } = request.body || {};
-    if (typeof username !== "string" || !username.trim() || typeof password !== "string" || !password) {
+    if (typeof username !== "string" || !username.trim() || username.length > 32 || typeof password !== "string" || !password || password.length > 128) {
       return response.status(400).json({ error: "Enter your username and password." });
     }
     try {

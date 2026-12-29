@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import express from "express";
 import test from "node:test";
-import { clearCookie, getCookie, setCookie, sessionLifetimeSeconds } from "../backend/auth.mjs";
+import { clearCookie, getCookie, hashPassword, setCookie, sessionLifetimeSeconds, verifyPassword } from "../backend/auth.mjs";
+import { applicantRouter } from "../backend/applicant.mjs";
 import { createPool } from "../backend/database.mjs";
 import {
   libraryApiRateLimit,
@@ -12,6 +13,56 @@ import {
 } from "../backend/middleware/rate-limits.mjs";
 import { createCorsMiddleware, getCorsOrigins } from "../backend/middleware/cors.mjs";
 import { securityHeaders } from "../backend/middleware/security.mjs";
+
+test("passwords are stored as unique salted scrypt hashes and verified", async () => {
+  const password = "StrongPassword1!";
+  const firstHash = await hashPassword(password);
+  const secondHash = await hashPassword(password);
+  assert.notEqual(firstHash, password);
+  assert.notEqual(firstHash, secondHash);
+  assert.equal(await verifyPassword(password, firstHash), true);
+  assert.equal(await verifyPassword("NotThePassword1!", firstHash), false);
+});
+
+test("applicant login bounds credentials and passes usernames as SQL parameters", async (context) => {
+  const queries = [];
+  const pool = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+      return [[], []];
+    },
+  };
+  const app = express();
+  app.set("trust proxy", 1);
+  app.use(express.json());
+  app.use("/applicant", applicantRouter(pool));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.closeAllConnections();
+    return new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  });
+
+  const url = `http://127.0.0.1:${server.address().port}/applicant/login`;
+  const injectedUsername = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": "192.0.2.44" },
+    body: JSON.stringify({ username: "' OR 1=1 --", password: "example" }),
+  });
+  assert.equal(injectedUsername.status, 401);
+  assert.deepEqual(queries[0], {
+    sql: "SELECT id, password_hash, disabled_at FROM applicants WHERE username = ?",
+    params: ["' OR 1=1 --"],
+  });
+
+  const oversizedPassword = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": "192.0.2.44" },
+    body: JSON.stringify({ username: "AP-1234", password: "x".repeat(129) }),
+  });
+  assert.equal(oversizedPassword.status, 400);
+  assert.equal(queries.length, 1);
+});
 
 test("self-signed TLS is refused for remote hosts and production", () => {
   const previous = {
