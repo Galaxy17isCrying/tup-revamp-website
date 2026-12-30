@@ -66,8 +66,8 @@ try {
   const staffRows = {};
   for (const [username, name, role, college] of staff) {
     await pool.execute(
-      `INSERT INTO staff (username, password_hash, name, role, college_code) VALUES (?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), name = VALUES(name), role = VALUES(role), college_code = VALUES(college_code)`,
+      `INSERT INTO staff (username, password_hash, name, role, college_code, password_change_required) VALUES (?, ?, ?, ?, ?, TRUE)
+       ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), name = VALUES(name), role = VALUES(role), college_code = VALUES(college_code), password_change_required = TRUE`,
       [username, await hash(staffPassword), name, role, college],
     );
     staffRows[username] = (await pool.execute("SELECT id FROM staff WHERE username = ?", [username]))[0][0].id;

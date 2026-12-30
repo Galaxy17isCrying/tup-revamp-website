@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import SiteLayout from "./SiteLayout";
+import CollegeArt from "./CollegeArt";
+import RatingForm from "./RatingForm";
+import ratingsAssembly from "../../../backend/asm/ratings-x64.asm?raw";
 
 const ROOFS = {
   gable: "M30 50 100 14l70 36z",
@@ -25,7 +28,7 @@ export function CollegeBanners({ colleges }) {
   return (
     <ul className="college-banners">{colleges.map((c) => (
       <li key={c.code}><a href={c.url} style={{ "--c": c.color }}>
-        <Building style={c.style} />
+        <CollegeArt code={c.code} fallback={<Building style={c.style} />} />
         <span className="seal" aria-hidden="true">{c.code}</span>
         <b>{c.name}</b>
       </a></li>
@@ -68,7 +71,7 @@ export default function CollegePage({ content }) {
         <header className="college-hero"><div className="wrap">
           <div><span className="seal" aria-hidden="true">{c.code}</span><h1>{c.name}</h1><p>{c.tagline}</p>
             <a className="btn gold" href="/applicant-access.html#apply">Apply now</a></div>
-          <Building style={c.style} />
+          <CollegeArt code={c.code} fallback={<Building style={c.style} />} />
         </div></header>
         <div className="wrap college-body">
           <div className="college-info">
@@ -97,6 +100,12 @@ export default function CollegePage({ content }) {
           </div>
           <h2>Programs</h2>
           <ul className="college-programs">{c.programs.map((p) => <li key={p}>{p}</li>)}</ul>
+          <RatingForm key={c.code} area={c.code} name={c.name} />
+          <details className="assembly-reference">
+            <summary>View native assembly reference</summary>
+            <p>This Windows x64 MASM example implements rating validation and averages. It is reference code, not a browser fallback.</p>
+            <pre><code>{ratingsAssembly}</code></pre>
+          </details>
           <h2>Other colleges</h2>
           <CollegeBanners colleges={content.colleges.filter((item) => item !== c)} />
         </div>

@@ -39,10 +39,10 @@ async function getApplicant(request, pool) {
   return rows[0] || null;
 }
 
-export function applicantRouter(pool) {
+export function applicantRouter(pool, loginRateLimit = studentLoginRateLimit) {
   const router = express.Router();
 
-  router.post("/register", studentLoginRateLimit, async (request, response) => {
+  router.post("/register", loginRateLimit, async (request, response) => {
     const { firstName, lastName, email, password, program, applicationType } = request.body || {};
     const type = applicationType === "transfer" ? "transfer" : "freshman";
     if (
@@ -106,7 +106,7 @@ export function applicantRouter(pool) {
     }
   });
 
-  router.post("/login", studentLoginRateLimit, async (request, response) => {
+  router.post("/login", loginRateLimit, async (request, response) => {
     const { username, password } = request.body || {};
     if (typeof username !== "string" || !username.trim() || username.length > 32 || typeof password !== "string" || !password || password.length > 128) {
       return response.status(400).json({ error: "Enter your username and password." });

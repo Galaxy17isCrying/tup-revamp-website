@@ -5,10 +5,10 @@ import { passwordChangeRateLimit, studentLoginRateLimit } from "./middleware/rat
 
 const COOKIE = "cu_session";
 
-export function studentAuthRouter(pool) {
+export function studentAuthRouter(pool, loginRateLimit = studentLoginRateLimit) {
   const router = express.Router();
 
-  router.post("/login", studentLoginRateLimit, async (request, response) => {
+  router.post("/login", loginRateLimit, async (request, response) => {
     const { username, password, birthdate } = request.body || {};
     const normalizedUsername = typeof username === "string" ? username.trim().toUpperCase() : "";
     if (!/^CUT-\d{2}-\d{4}$/.test(normalizedUsername) || typeof password !== "string" || password.length < 1 || password.length > 128 || typeof birthdate !== "string") {

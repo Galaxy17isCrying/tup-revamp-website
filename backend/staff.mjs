@@ -10,6 +10,16 @@ import { teachingRouter } from "./staff-teaching.mjs";
 import { registrarRouter } from "./staff-registrar.mjs";
 import { uitcRouter } from "./staff-uitc.mjs";
 import { staffStandingsRouter } from "./staff-standings.mjs";
+import { staffFeedbackRouter } from "./feedback.mjs";
+import { staffVisitsRouter } from "./visits.mjs";
+import {
+  createRecoveryCodes,
+  decryptMfaSecret,
+  encryptMfaSecret,
+  hashRecoveryCode,
+  newMfaSecret,
+  verifyTotpCode,
+} from "./staff-mfa.mjs";
 
 const COOKIE = "cu_staff";
 export { GRADES };
@@ -20,7 +30,7 @@ const timeOk = (t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(
 const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const text = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.trim().length <= max;
 
-export function staffRouter(pool) {
+export function staffRouter(pool, { loginRateLimit = staffLoginRateLimit, mfaRateLimit = loginRateLimit } = {}) {
   const router = express.Router();
   const colleges = () => loadContent().data.colleges.map((c) => c.code);
   const fail = (response, status, error) => response.status(status).json({ error });
@@ -29,12 +39,20 @@ export function staffRouter(pool) {
   const auth = (...roles) => async (request, response, next) => {
     const token = getCookie(request, COOKIE);
     const [rows] = token ? await pool.execute(
-      `SELECT staff.id, staff.username, staff.name, staff.role, staff.college_code FROM staff_sessions
+      `SELECT staff.id, staff.username, staff.name, staff.role, staff.college_code,
+              staff.password_change_required, staff.mfa_enabled_at
+       FROM staff_sessions
        JOIN staff ON staff.id = staff_sessions.staff_id
-       WHERE staff_sessions.token_hash = ? AND staff_sessions.expires_at > UTC_TIMESTAMP() AND staff.disabled_at IS NULL`, [hashToken(token)]) : [[]];
+       WHERE staff_sessions.token_hash = ? AND staff_sessions.expires_at > UTC_TIMESTAMP()
+         AND staff.disabled_at IS NULL AND staff.mfa_enabled_at IS NOT NULL`, [hashToken(token)]) : [[]];
     if (!rows[0]) return fail(response, 401, "Sign in with your staff account.");
     if (roles.length && !roles.includes(rows[0].role)) return fail(response, 403, "Your role cannot do this.");
     request.user = rows[0];
+    if (rows[0].password_change_required
+      && !((request.method === "GET" && request.path === "/me")
+        || (request.method === "POST" && request.path === "/password"))) {
+      return fail(response, 403, "Change your temporary password to continue.");
+    }
     next();
   };
   const dup = (error, response, message) => {
@@ -44,23 +62,138 @@ export function staffRouter(pool) {
 
   router.use("/messages", staffMessagesRouter(pool, auth));
 
-  router.post("/login", staffLoginRateLimit, async (request, response) => {
+  router.post("/login", loginRateLimit, async (request, response) => {
     const { username, password } = request.body || {};
     if (typeof username !== "string" || username.length > 32 || typeof password !== "string" || password.length < 1 || password.length > 128) {
       return fail(response, 400, "Enter your username and password.");
     }
-    const [rows] = await pool.execute("SELECT id, username, password_hash, disabled_at FROM staff WHERE username = ?", [username.trim().toUpperCase()]);
+    const [rows] = await pool.execute(
+      "SELECT id, username, password_hash, disabled_at, mfa_secret_encrypted, mfa_enabled_at FROM staff WHERE username = ?",
+      [username.trim().toUpperCase()],
+    );
     if (!rows[0] || !(await verifyPassword(password, rows[0].password_hash))) {
       audit(pool, "anonymous", "staff_login_failed", `Username tried: ${username.trim().slice(0, 32)}`);
       return fail(response, 401, "The username or password is incorrect.");
     }
     if (rows[0].disabled_at) return fail(response, 403, "This account is disabled. Contact UITC.");
-    audit(pool, rows[0].username, "staff_login");
-    const token = newToken();
-    await pool.execute("DELETE FROM staff_sessions WHERE expires_at <= UTC_TIMESTAMP()");
-    await pool.execute("INSERT INTO staff_sessions (staff_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))", [rows[0].id, hashToken(token)]);
-    setCookie(response, COOKIE, token);
-    response.json({ authenticated: true });
+
+    if (!rows[0].mfa_enabled_at && !rows[0].mfa_secret_encrypted) {
+      const secret = newMfaSecret();
+      await pool.execute(
+        "UPDATE staff SET mfa_secret_encrypted = COALESCE(mfa_secret_encrypted, ?) WHERE id = ? AND mfa_enabled_at IS NULL",
+        [encryptMfaSecret(secret), rows[0].id],
+      );
+    }
+    const [[mfa]] = await pool.execute(
+      "SELECT mfa_secret_encrypted, mfa_enabled_at FROM staff WHERE id = ?",
+      [rows[0].id],
+    );
+    if (!mfa?.mfa_secret_encrypted) throw new Error("Staff MFA enrollment has no secret.");
+
+    const setupRequired = !mfa.mfa_enabled_at;
+    const setupSecret = setupRequired ? decryptMfaSecret(mfa.mfa_secret_encrypted) : null;
+    const challenge = newToken();
+    await pool.execute("DELETE FROM staff_mfa_challenges WHERE expires_at <= UTC_TIMESTAMP()");
+    await pool.execute(
+      "INSERT INTO staff_mfa_challenges (token_hash, staff_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))",
+      [hashToken(challenge), rows[0].id],
+    );
+    response.json({
+      mfaRequired: true,
+      setupRequired,
+      challenge,
+      ...(setupSecret ? {
+        secret: setupSecret,
+      } : {}),
+    });
+  });
+
+  router.post("/mfa/verify", mfaRateLimit, async (request, response) => {
+    const { challenge, code } = request.body || {};
+    if (typeof challenge !== "string" || challenge.length > 64 || typeof code !== "string" || code.length > 32) {
+      return fail(response, 400, "Enter your authenticator code.");
+    }
+
+    const connection = await pool.getConnection();
+    let recoveryCodes = null;
+    let account;
+    try {
+      await connection.beginTransaction();
+      const [[pending]] = await connection.execute(
+        `SELECT c.token_hash, s.id, s.username, s.disabled_at, s.mfa_secret_encrypted,
+                s.mfa_enabled_at, s.mfa_last_used_step, s.password_change_required
+         FROM staff_mfa_challenges c JOIN staff s ON s.id = c.staff_id
+         WHERE c.token_hash = ? AND c.expires_at > UTC_TIMESTAMP() FOR UPDATE`,
+        [hashToken(challenge)],
+      );
+      if (!pending || pending.disabled_at || !pending.mfa_secret_encrypted) {
+        await connection.rollback();
+        return fail(response, 401, "Your sign-in challenge expired. Sign in again.");
+      }
+
+      const secret = decryptMfaSecret(pending.mfa_secret_encrypted);
+      const step = verifyTotpCode(secret, code);
+      const recoveryHash = hashRecoveryCode(code);
+      if (step === null) {
+        if (!pending.mfa_enabled_at || !recoveryHash) {
+          await connection.rollback();
+          return fail(response, 401, "The authenticator or recovery code is incorrect.");
+        }
+        const [deleted] = await connection.execute(
+          "DELETE FROM staff_mfa_recovery_codes WHERE staff_id = ? AND code_hash = ?",
+          [pending.id, recoveryHash],
+        );
+        if (deleted.affectedRows !== 1) {
+          await connection.rollback();
+          return fail(response, 401, "The authenticator or recovery code is incorrect.");
+        }
+      } else {
+        const [updated] = pending.mfa_enabled_at
+          ? await connection.execute(
+            "UPDATE staff SET mfa_last_used_step = ? WHERE id = ? AND (mfa_last_used_step IS NULL OR mfa_last_used_step < ?)",
+            [step, pending.id, step],
+          )
+          : await connection.execute(
+            "UPDATE staff SET mfa_enabled_at = UTC_TIMESTAMP(), mfa_last_used_step = ? WHERE id = ? AND mfa_enabled_at IS NULL",
+            [step, pending.id],
+          );
+        if (updated.affectedRows !== 1) {
+          await connection.rollback();
+          return fail(response, 401, "That authenticator code has already been used. Enter the current code.");
+        }
+        if (!pending.mfa_enabled_at) {
+          recoveryCodes = createRecoveryCodes();
+          for (const recoveryCode of recoveryCodes) {
+            await connection.execute(
+              "INSERT INTO staff_mfa_recovery_codes (staff_id, code_hash) VALUES (?, ?)",
+              [pending.id, hashRecoveryCode(recoveryCode)],
+            );
+          }
+        }
+      }
+
+      await connection.execute("DELETE FROM staff_mfa_challenges WHERE token_hash = ?", [pending.token_hash]);
+      const token = newToken();
+      await connection.execute(
+        "INSERT INTO staff_sessions (staff_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))",
+        [pending.id, hashToken(token)],
+      );
+      await connection.commit();
+      account = { username: pending.username, passwordChangeRequired: Boolean(pending.password_change_required), token };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+
+    setCookie(response, COOKIE, account.token);
+    audit(pool, account.username, recoveryCodes ? "staff_mfa_enabled" : "staff_login");
+    response.json({
+      authenticated: true,
+      passwordChangeRequired: account.passwordChangeRequired,
+      ...(recoveryCodes ? { recoveryCodes } : {}),
+    });
   });
 
   router.post("/logout", async (request, response) => {
@@ -71,7 +204,13 @@ export function staffRouter(pool) {
   });
 
   router.get("/me", auth(), (request, response) => {
-    response.json({ ...request.user, ...currentTerm(), colleges: loadContent().data.colleges, grades: GRADES });
+    response.json({
+      ...request.user,
+      password_change_required: Boolean(request.user.password_change_required),
+      ...currentTerm(),
+      colleges: loadContent().data.colleges,
+      grades: GRADES,
+    });
   });
 
   router.post("/password", passwordChangeRateLimit, auth(), async (request, response) => {
@@ -84,7 +223,10 @@ export function staffRouter(pool) {
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
-      await connection.execute("UPDATE staff SET password_hash = ? WHERE id = ?", [await hashPassword(newPassword), request.user.id]);
+      await connection.execute(
+        "UPDATE staff SET password_hash = ?, password_change_required = FALSE WHERE id = ?",
+        [await hashPassword(newPassword), request.user.id],
+      );
       await connection.execute(
         "DELETE FROM staff_sessions WHERE staff_id = ? AND token_hash <> ?",
         [request.user.id, hashToken(token)],
@@ -260,7 +402,7 @@ export function staffRouter(pool) {
       if (deans[0]) return fail(response, 409, `${college} already has a dean. Remove them first to replace.`);
     }
     try {
-      await pool.execute("INSERT INTO staff (username, password_hash, name, role, college_code) VALUES (?, ?, ?, ?, ?)",
+      await pool.execute("INSERT INTO staff (username, password_hash, name, role, college_code, password_change_required) VALUES (?, ?, ?, ?, ?, TRUE)",
         [username, await hashPassword(b.password), b.name.trim(), role, college]);
       audit(pool, request.user.username, "staff_created", `${username} (${role}, ${college})`);
       response.status(201).json({ created: true });
@@ -349,6 +491,8 @@ export function staffRouter(pool) {
   router.use("/registrar", registrarRouter(ctx));
   router.use("/uitc", uitcRouter(ctx));
   router.use("/standings", staffStandingsRouter(auth, (user, action, detail) => audit(pool, user.username, action, detail)));
+  router.use("/feedback", staffFeedbackRouter(pool, auth));
+  router.use("/visits", staffVisitsRouter(pool, auth));
 
   router.use((error, _request, response, _next) => {
     console.error("Staff API error:", error);

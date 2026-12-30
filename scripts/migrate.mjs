@@ -146,6 +146,10 @@ const schema = [
     dean_college_code VARCHAR(8)
       GENERATED ALWAYS AS (CASE WHEN role = 'dean' THEN college_code ELSE NULL END) STORED,
     disabled_at DATETIME NULL,
+    mfa_secret_encrypted VARCHAR(255) NULL,
+    mfa_enabled_at DATETIME NULL,
+    mfa_last_used_step BIGINT UNSIGNED NULL,
+    password_change_required BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY staff_username_unique (username),
@@ -166,6 +170,33 @@ const schema = [
     UNIQUE KEY staff_sessions_token_unique (token_hash),
     CONSTRAINT staff_sessions_staff_fk
       FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS staff_mfa_challenges (
+    token_hash CHAR(64) NOT NULL,
+    staff_id BIGINT UNSIGNED NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (token_hash),
+    KEY staff_mfa_challenges_expiry_index (expires_at),
+    CONSTRAINT staff_mfa_challenges_staff_fk
+      FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS staff_mfa_recovery_codes (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    staff_id BIGINT UNSIGNED NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY staff_mfa_recovery_code_unique (staff_id, code_hash),
+    CONSTRAINT staff_mfa_recovery_codes_staff_fk
+      FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS request_rate_limits (
+    rate_key VARCHAR(191) NOT NULL,
+    hits INT UNSIGNED NOT NULL,
+    reset_at_ms BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (rate_key),
+    KEY request_rate_limits_expiry_index (reset_at_ms)
   ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS message_threads (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -385,6 +416,23 @@ const schema = [
     KEY support_tickets_requester_index (requester_type, requester_id),
     CONSTRAINT support_tickets_staff_fk FOREIGN KEY (assigned_to) REFERENCES staff (id) ON DELETE SET NULL
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS feedback (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    area VARCHAR(8) NOT NULL,
+    stars TINYINT UNSIGNED NOT NULL,
+    comment VARCHAR(500) NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY feedback_area_index (area, stars),
+    CONSTRAINT feedback_stars_check CHECK (stars BETWEEN 1 AND 5)
+  ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS site_visits (
+    day DATE NOT NULL,
+    page VARCHAR(40) NOT NULL,
+    views INT UNSIGNED NOT NULL DEFAULT 0,
+    visitors INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, page)
+  ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS audit_log (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     actor VARCHAR(120) NOT NULL,
@@ -424,11 +472,18 @@ try {
   // Columns added after the first release, for databases created by an older migration.
   const addColumn = async (table, column, definition) => {
     const [found] = await pool.query(`SHOW COLUMNS FROM ${table} LIKE ?`, [column]);
-    if (!found.length) await pool.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    if (found.length) return false;
+    await pool.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    return true;
   };
   await addColumn("students", "college_code", "VARCHAR(8) NULL");
   await addColumn("students", "disabled_at", "DATETIME NULL");
   await addColumn("staff", "disabled_at", "DATETIME NULL");
+  const mfaEnabledAtAdded = await addColumn("staff", "mfa_enabled_at", "DATETIME NULL");
+  await addColumn("staff", "mfa_secret_encrypted", "VARCHAR(255) NULL");
+  await addColumn("staff", "mfa_last_used_step", "BIGINT UNSIGNED NULL");
+  await addColumn("staff", "password_change_required", "BOOLEAN NOT NULL DEFAULT FALSE");
+  if (mfaEnabledAtAdded) await pool.execute("DELETE FROM staff_sessions");
   await addColumn("applicants", "disabled_at", "DATETIME NULL");
   await addColumn("applications", "details", "JSON NULL");
   await addColumn("applicant_requirements", "review_note", "VARCHAR(255) NULL");

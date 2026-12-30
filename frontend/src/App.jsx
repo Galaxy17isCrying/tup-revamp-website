@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { recordVisit } from "./visit";
 import CollegePage, { Building } from "./components/Colleges";
 import HomePage from "./components/HomePage";
 import StudentAccessPage from "./components/StudentAccessPage";
@@ -18,6 +19,8 @@ export default function App() {
   const [content, setContent] = useState(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(recordVisit, []);
 
   useEffect(() => {
     const preventContextMenu = (event) => event.preventDefault();

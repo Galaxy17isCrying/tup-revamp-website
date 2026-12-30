@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import path from "node:path";
 import { createPool } from "./database.mjs";
-import { apiRateLimit } from "./middleware/rate-limits.mjs";
+import { apiRateLimit, visitRateLimit, createSharedLoginRateLimits } from "./middleware/rate-limits.mjs";
 import { createCorsMiddleware } from "./middleware/cors.mjs";
 import { securityHeaders } from "./middleware/security.mjs";
 import { currentTerm, loadContent, projectRoot } from "./services/content-service.mjs";
@@ -12,11 +12,16 @@ import { studentRouter } from "./student.mjs";
 import { applicantRouter } from "./applicant.mjs";
 import { createLibraryPool } from "./library/database.mjs";
 import { libraryCatalogRouter, libraryStaffRouter } from "./library/routes.mjs";
+import { visitRouter } from "./visits.mjs";
+import { feedbackRouter } from "./feedback.mjs";
+import { assertMfaEncryptionKey } from "./staff-mfa.mjs";
 
 const port = Number(process.env.PORT || 4567);
+assertMfaEncryptionKey();
 const app = express();
 const pool = createPool();
 const libraryPool = createLibraryPool();
+const loginRateLimits = createSharedLoginRateLimits(pool);
 
 const trustProxyHops = process.env.TRUST_PROXY_HOPS;
 if (trustProxyHops !== undefined) {
@@ -28,6 +33,7 @@ if (trustProxyHops !== undefined) {
 app.disable("x-powered-by");
 app.use(securityHeaders());
 app.use("/api", createCorsMiddleware());
+app.use("/api/visit", visitRateLimit, express.json({ limit: "1kb" }), visitRouter(pool));
 app.use("/api", apiRateLimit);
 app.use("/api", (_request, response, next) => {
   response.set("Cache-Control", "no-store");
@@ -43,12 +49,13 @@ app.get("/api/content", (_request, response) => {
   response.json(loadContent().data);
 });
 
-app.use("/api/auth", studentAuthRouter(pool));
+app.use("/api/feedback", feedbackRouter(pool));
+app.use("/api/auth", studentAuthRouter(pool, loginRateLimits.student));
 app.use("/api/student", studentRouter(pool, libraryPool));
-app.use("/api/staff", staffRouter(pool));
+app.use("/api/staff", staffRouter(pool, { loginRateLimit: loginRateLimits.staff, mfaRateLimit: loginRateLimits.staffMfa }));
 app.use("/api/library", libraryCatalogRouter(libraryPool));
-app.use("/api/library/staff", libraryStaffRouter(libraryPool));
-app.use("/api/applicant", applicantRouter(pool));
+app.use("/api/library/staff", libraryStaffRouter(libraryPool, loginRateLimits.library));
+app.use("/api/applicant", applicantRouter(pool, loginRateLimits.student));
 
 app.use((error, _request, response, next) => {
   if (response.headersSent) return next(error);
