@@ -9,14 +9,16 @@ import { FacultyEvaluationsPanel, GradeSheetsPanel, GraduationPanel } from "./st
 import StudentsPanel from "./staff/Students";
 import AdmissionsPanel, { RequestsPanel } from "./staff/Admissions";
 import { AccountsPanel as UitcAccounts, AuditPanel, SystemPanel, TicketsPanel } from "./staff/Uitc";
+import VisitorsPanel from "./staff/Visitors";
+import RatingsPanel from "./staff/Ratings";
 import StandingsPanel from "./staff/Standings";
 import { api, DAYS, Filters, Form, ORD, ROLE_NAMES, StatusBadge, TERMS, useList, YEARS, downloadCsv } from "./staff/shared";
 
 const TABS = {
-  registrar: ["Dashboard", "Admissions", "Students", "Sections", "Subjects", "Requests", "Grade sheets", "Graduation", "Standings", "Accounts", "Messages", "IT Help", "Password"],
+  registrar: ["Dashboard", "Admissions", "Students", "Sections", "Subjects", "Requests", "Grade sheets", "Graduation", "Standings", "Ratings", "Visitors", "Accounts", "Messages", "IT Help", "Password"],
   dean: ["Dashboard", "Sections", "Subjects", "Teachers", "Students", "Grade sheets", "Evaluations", "Graduation", "Messages", "IT Help", "Password"],
   teacher: ["Dashboard", "Classes", "Schedule", "Evaluations", "Messages", "IT Help", "Password"],
-  uitc: ["Dashboard", "Tickets", "Accounts", "System", "Standings", "Audit log", "Password"],
+  uitc: ["Dashboard", "Tickets", "Accounts", "System", "Standings", "Ratings", "Visitors", "Audit log", "Password"],
 };
 const ROLE = ROLE_NAMES;
 
@@ -168,19 +170,22 @@ function AccountsPanel({ me }) {
   );
 }
 
-function PasswordPanel() {
-  return (
+function PasswordPanel({ me }) {
+  return <>
+    {me.password_change_required && <p className="panel" role="status">Change your temporary password before using the staff portal.</p>}
     <Form title="Change your password" submitLabel="Update password" fields={[
       { key: "oldPassword", label: "Current password", type: "password" },
       { key: "newPassword", label: "New password", type: "password", hint: "12+ characters, upper and lower case, a number and a symbol." },
-    ]} initial={{ oldPassword: "", newPassword: "" }} action={(v) => api("/password", "POST", v)} />
-  );
+    ]} initial={{ oldPassword: "", newPassword: "" }} action={(v) => api("/password", "POST", v)}
+    onDone={me.password_change_required ? () => window.location.reload() : undefined} />
+  </>;
 }
 
 
 const ITHelp = () => <HelpDesk url="/api/staff/uitc/my-tickets" signInUrl="/staff-access.html" />;
 
 const TAB_PANELS = {
+  Ratings: RatingsPanel, Visitors: VisitorsPanel,
   Subjects: SubjectsPanel, Sections: SectionsPanel, Accounts: AccountsPanel, Teachers: AccountsPanel, Students: StudentsPanel, Classes: ClassesPanel, Schedule: SchedulePanel,
   Admissions: AdmissionsPanel, Requests: RequestsPanel, "Grade sheets": GradeSheetsPanel, Graduation: GraduationPanel, Messages, Password: PasswordPanel,
   Tickets: TicketsPanel, System: SystemPanel, Standings: StandingsPanel, "Audit log": AuditPanel,
@@ -207,7 +212,7 @@ export default function StaffPage() {
   if (error) return <main className="wrap"><h1>Staff portal unavailable</h1><p role="alert">{error}</p></main>;
   if (!content || !me) return <main className="wrap"><p role="status">Loading...</p></main>;
 
-  const tabs = TABS[me.role];
+  const tabs = me.password_change_required ? ["Password"] : TABS[me.role];
   const active = tabs.includes(tab) ? tab : tabs[0];
   const college = content.colleges.find((c) => c.code === me.college_code);
   document.title = `${active} - ${ROLE[me.role]} - Coding University`;

@@ -10,6 +10,7 @@
     "dev:api": "nodemon --watch backend --watch data backend/server.mjs",
     "dev:web": "vite",
     "build": "vite build",
+    "build:asm": "node scripts/build-asm.mjs",
     "test": "node --test",
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:library": "node scripts/migrate-library.mjs",
@@ -33,6 +34,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
     "nodemon": "^3.1.9",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "wabt": "^1.0.36"
   }
 }

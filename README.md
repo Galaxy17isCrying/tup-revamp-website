@@ -35,7 +35,7 @@ To bring an existing or partial database up to the current schema without droppi
 npm run db:migrate
 npm run db:seed
 ```
-The migration creates missing tables and adds missing student columns. It does not drop existing tables or records. `npm run db:seed` creates or refreshes the local demo accounts and curriculum. For databases that already have `staff` and `subjects`, `mysql -u root -p chupi_uni < database/faculties.sql` is also available as a focused faculty-only migration.
+The migration creates missing tables and adds missing columns, including staff MFA and shared login rate-limit storage. It does not drop existing tables or records. Existing staff sessions are revoked once when the MFA column is first added. `npm run db:seed` creates or refreshes the local demo accounts and curriculum. For databases that already have `staff` and `subjects`, `mysql -u root -p chupi_uni < database/faculties.sql` is also available as a focused faculty-only migration.
 
 ### Separate library database
 
@@ -84,9 +84,11 @@ The seed creates the faculty records from `data/colleges.yml`, a sample BSIT cur
 ### Authentication and API protections
 - Student and staff sessions use random server-side tokens stored as hashes in MySQL. Cookies are `HttpOnly`, `SameSite=Strict`, and `Secure` when `NODE_ENV=production`; use HTTPS in production.
 - API responses are not cached, JSON bodies are limited to 32 KB, and API traffic is limited to 120 requests per minute per client IP.
-- Student/staff sign-in is limited to 10 attempts per 15 minutes per client IP. Password changes are limited to 5 attempts per 15 minutes.
+- Student, applicant, university-staff and library-staff sign-in attempts are counted in MySQL and limited to 10 attempts per 15 minutes per client IP across API instances. Staff authenticator verification has a separate shared 10-attempt limit. Password changes are limited to 5 attempts per 15 minutes per process.
 - Helmet sets security headers and a content security policy. API CORS allows same-origin requests plus explicitly configured `CORS_ORIGINS` (for example, `https://portal.example.edu,https://www.example.edu`); production entries must be HTTPS origins. Development also allows loopback Vite ports 5173–5180. Library API traffic is limited to 60 requests per minute, physical reservations to 12 per hour, and resource uploads to 20 per hour per client IP.
-- Rate limits use an in-memory store and are per running server process. Use a shared store before deploying multiple API instances.
+- Login limits use the shared MySQL `request_rate_limits` store, including across API instances. Run `npm run db:migrate` before starting the updated server. The remaining general API and feature limits use in-memory counters and are per process.
+- University staff must enroll in authenticator-based MFA at their next login. Generate a base64 32-byte `STAFF_MFA_ENCRYPTION_KEY` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` and set it in the server environment. Use the same key on every API instance and keep it stable; losing it requires staff to re-enroll. Keep server clocks synchronized for TOTP codes. MFA recovery codes are shown once. UITC can reset another staff member's MFA, which signs them out and requires re-enrollment.
+- Staff accounts created or reset with a temporary password must change it before using the portal. Existing staff sessions are revoked when the MFA migration is first applied.
 - If the app is behind a trusted reverse proxy, set `TRUST_PROXY_HOPS` to the exact number of proxy hops (for example, `1` for one proxy). Leave it unset when accessing the app directly.
 
 For staff portal testing, use the seeded registrar account: `REG-001` / `Staff#Test2026` at `/staff-access.html`. The same seed also creates a dean account for each faculty.

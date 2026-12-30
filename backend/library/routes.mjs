@@ -192,7 +192,7 @@ export function libraryCatalogRouter(
   return router;
 }
 
-export function libraryStaffRouter(libraryPool) {
+export function libraryStaffRouter(libraryPool, loginRateLimit = libraryStaffLoginRateLimit) {
   const router = express.Router();
   router.use(libraryApiRateLimit);
   if (!libraryPool) {
@@ -205,7 +205,7 @@ export function libraryStaffRouter(libraryPool) {
   const upload = storage.uploadMiddleware();
   const auth = (...roles) => requireLibraryStaff(libraryPool, ...roles);
 
-  router.post("/login", libraryStaffLoginRateLimit, async (request, response) => {
+  router.post("/login", loginRateLimit, async (request, response) => {
     const { username, password } = request.body || {};
     if (typeof username !== "string" || username.length > 32 || typeof password !== "string" || password.length < 1 || password.length > 128) {
       return response.status(400).json({ error: "Enter your library username and password." });

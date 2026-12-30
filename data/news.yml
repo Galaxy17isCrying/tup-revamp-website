@@ -457,3 +457,20 @@
     - "The image uses a different university crest for each winner mark, making the timeline double as a badge gallery."
     - "Coding University’s red-and-gold crest is one of the easiest designs to spot across the rows."
     - "The graphic shows the 2020s as an ongoing snapshot, not a completed decade."
+- art: "Football"
+  category: "Sports"
+  iso: "2026-12-26"
+  date: "Dec 26, 2026"
+  url: "/news/six-university-league-results-dec-2026.html"
+  title: "Six fixtures reshape the university league table"
+  image: "matchweek-results-dec-2026.png"
+  imageFit: contain
+  imageAlt: "Match results graphic showing six university football fixtures played Dec. 23–26, 2026."
+  imageCaption: "Six results from Dec. 23–26, 2026; scores, dates and venues as shown in the graphic."
+  contentNote: "Fictional university league roundup based on the supplied match-results graphic; scores, dates and venues are transcribed from it."
+  standingsTable: true
+  standingsCaption: "After these six fixtures, the 12 participating universities have played 11 matches; the other 18 remain on 10 in the available results."
+  body:
+    - "On Dec. 23 at Moa Stadium, Coding University beat Windmere Polytechnic 6–3 to extend its perfect league start to 11 wins. Goldcrest Institute also earned a win that day, beating Ironvale University 1–0 at Moa Stadium."
+    - "Two more fixtures followed at Moa Stadium on Dec. 24. Silverport University and Mooncrest University shared a 3–3 draw, while Brightwater Polytechnic defeated Obsidian Coast University 5–3."
+    - "The Dec. 26 games brought two close finishes: Greenfield Polytechnic edged Crystal Ridge Institute 6–5 at Greenfield Stadium, and Frostmere University beat Silverpine University 3–2 at Old Pine Stadium."

@@ -63,11 +63,19 @@ export function uitcRouter({ pool, auth, fail, audit, text }) {
     for (const type of wanted) {
       const a = ACCOUNTS[type];
       const extra = type === "staff" ? "role AS detail" : type === "student" ? "CONCAT('Year ', year_level) AS detail" : "email AS detail";
+      const mfa = type === "staff" ? "mfa_enabled_at IS NOT NULL AS mfa_enabled" : "NULL AS mfa_enabled";
       const [rows] = await pool.execute(
-        `SELECT id, username, ${a.name} AS name, ${extra}, disabled_at IS NOT NULL AS disabled,
+        `SELECT id, username, ${a.name} AS name, ${extra}, ${mfa}, disabled_at IS NOT NULL AS disabled,
                 (SELECT COUNT(*) FROM ${a.sessions} s WHERE s.${a.key} = ${a.table}.id AND s.expires_at > UTC_TIMESTAMP()) AS sessions
          FROM ${a.table} WHERE username LIKE ? OR ${a.name} LIKE ? ORDER BY username LIMIT 40`, [q, q]);
-      found.push(...rows.map((r) => ({ ...r, type, disabled: Boolean(r.disabled), sessions: Number(r.sessions) })));
+      found.push(...rows.map((r) => ({
+        ...r,
+        type,
+        disabled: Boolean(r.disabled),
+        mfa_enabled: r.mfa_enabled === null ? null : Boolean(r.mfa_enabled),
+        is_self: type === "staff" && r.id === request.user.id,
+        sessions: Number(r.sessions),
+      })));
     }
     response.json(found);
   });
@@ -85,10 +93,41 @@ export function uitcRouter({ pool, auth, fail, audit, text }) {
     if (!t) return;
     if (t.isSelf) return fail(response, 400, "Change your own password from the Password tab.");
     const password = tempPassword();
-    await pool.execute(`UPDATE ${t.table} SET password_hash = ? WHERE id = ?`, [await hashPassword(password), t.id]);
+    await pool.execute(
+      `UPDATE ${t.table} SET password_hash = ?${request.params.type === "staff" ? ", password_change_required = TRUE" : ""} WHERE id = ?`,
+      [await hashPassword(password), t.id],
+    );
     await endSessions(t);
     audit(request.user, "password_reset", `${request.params.type} ${t.username}`);
     response.json({ username: t.username, temporary_password: password });
+  });
+
+  router.post("/accounts/:type/:id/reset-mfa", auth("uitc"), async (request, response) => {
+    if (request.params.type !== "staff") return fail(response, 400, "MFA reset is only available for staff accounts.");
+    const t = await target(request, response);
+    if (!t) return;
+    if (t.isSelf) return fail(response, 400, "Another UITC administrator must reset your MFA.");
+
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.execute(
+        "UPDATE staff SET mfa_secret_encrypted = NULL, mfa_enabled_at = NULL, mfa_last_used_step = NULL, password_change_required = TRUE WHERE id = ?",
+        [t.id],
+      );
+      await connection.execute("DELETE FROM staff_mfa_challenges WHERE staff_id = ?", [t.id]);
+      await connection.execute("DELETE FROM staff_mfa_recovery_codes WHERE staff_id = ?", [t.id]);
+      await connection.execute("DELETE FROM staff_sessions WHERE staff_id = ?", [t.id]);
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+
+    audit(request.user, "staff_mfa_reset", t.username);
+    response.json({ reset: true });
   });
 
   router.post("/accounts/:type/:id/disable", auth("uitc"), async (request, response) => {

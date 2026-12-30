@@ -5,7 +5,7 @@ CREATE DATABASE IF NOT EXISTS chupi_uni
 
 USE chupi_uni;
 
-DROP TABLE IF EXISTS audit_log, support_tickets, graduation_applications, document_requests, attendance, grade_sheets, applicant_requirement_files, admission_messages, applicant_requirements, entrance_exams, applications, applicant_sessions, applicants, faculty_evaluations, messages, student_message_drafts, message_threads, student_profile_photos, student_profiles, grades, enrollments, offerings, subjects, staff_sessions, staff, student_sessions, students, faculties;
+DROP TABLE IF EXISTS staff_mfa_challenges, staff_mfa_recovery_codes, request_rate_limits, audit_log, support_tickets, graduation_applications, document_requests, attendance, grade_sheets, applicant_requirement_files, admission_messages, applicant_requirements, entrance_exams, applications, applicant_sessions, applicants, faculty_evaluations, messages, student_message_drafts, message_threads, student_profile_photos, student_profiles, grades, enrollments, offerings, subjects, staff_sessions, staff, student_sessions, students, faculties;
 
 CREATE TABLE applicants (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -167,6 +167,10 @@ CREATE TABLE staff (
   dean_college_code VARCHAR(8)
     GENERATED ALWAYS AS (CASE WHEN role = 'dean' THEN college_code ELSE NULL END) STORED,
   disabled_at DATETIME NULL,
+  mfa_secret_encrypted VARCHAR(255) NULL,
+  mfa_enabled_at DATETIME NULL,
+  mfa_last_used_step BIGINT UNSIGNED NULL,
+  password_change_required BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY staff_username_unique (username),
@@ -188,6 +192,36 @@ CREATE TABLE staff_sessions (
   UNIQUE KEY staff_sessions_token_unique (token_hash),
   CONSTRAINT staff_sessions_staff_fk
     FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE staff_mfa_challenges (
+  token_hash CHAR(64) NOT NULL,
+  staff_id BIGINT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (token_hash),
+  KEY staff_mfa_challenges_expiry_index (expires_at),
+  CONSTRAINT staff_mfa_challenges_staff_fk
+    FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE staff_mfa_recovery_codes (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  staff_id BIGINT UNSIGNED NOT NULL,
+  code_hash CHAR(64) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY staff_mfa_recovery_code_unique (staff_id, code_hash),
+  CONSTRAINT staff_mfa_recovery_codes_staff_fk
+    FOREIGN KEY (staff_id) REFERENCES staff (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE request_rate_limits (
+  rate_key VARCHAR(191) NOT NULL,
+  hits INT UNSIGNED NOT NULL,
+  reset_at_ms BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (rate_key),
+  KEY request_rate_limits_expiry_index (reset_at_ms)
 ) ENGINE=InnoDB;
 
 CREATE TABLE faculty_evaluations (
@@ -437,4 +471,23 @@ CREATE TABLE audit_log (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY audit_log_created_index (created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE feedback (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  area VARCHAR(8) NOT NULL,
+  stars TINYINT UNSIGNED NOT NULL,
+  comment VARCHAR(500) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY feedback_area_index (area, stars),
+  CONSTRAINT feedback_stars_check CHECK (stars BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+
+CREATE TABLE site_visits (
+  day DATE NOT NULL,
+  page VARCHAR(40) NOT NULL,
+  views INT UNSIGNED NOT NULL DEFAULT 0,
+  visitors INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page)
 ) ENGINE=InnoDB;

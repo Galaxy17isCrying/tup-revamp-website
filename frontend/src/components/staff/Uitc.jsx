@@ -62,13 +62,16 @@ export function AccountsPanel() {
       {secret && <Secret {...secret} onClose={() => setSecret(null)} />}
       {note && <p className="err" role="alert">{note}</p>}
       <div className="tablewrap"><table className="subjects">
-        <thead><tr><th>Account</th><th>Type</th><th>Detail</th><th>Status</th><th className="num">Sessions</th><th><span className="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>Account</th><th>Type</th><th>Detail</th><th>Status</th><th>Second factor</th><th className="num">Sessions</th><th><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{(rows || []).map((a) => (
           <tr key={`${a.type}${a.id}`}>
             <td data-label="Account"><b>{a.name}</b><br /><span className="muted">{a.username}</span></td><td data-label="Type">{a.type}</td><td data-label="Detail">{a.detail}</td>
-            <td data-label="Status">{a.disabled ? <Badge kind="bad">disabled</Badge> : <Badge kind="ok">active</Badge>}</td><td data-label="Sessions" className="num">{a.sessions}</td>
+            <td data-label="Status">{a.disabled ? <Badge kind="bad">disabled</Badge> : <Badge kind="ok">active</Badge>}</td>
+            <td data-label="Second factor">{a.type !== "staff" ? "—" : a.mfa_enabled ? <Badge kind="ok">enabled</Badge> : <Badge kind="warn">setup required</Badge>}</td>
+            <td data-label="Sessions" className="num">{a.sessions}</td>
             <td className="row-actions">
               <button className="mini" type="button" onClick={() => run(a, "reset-password", undefined, `Reset the password for ${a.username}? Their current password stops working.`)}>Reset password</button>
+              {a.type === "staff" && !a.is_self && <button className="mini ghost" type="button" onClick={() => run(a, "reset-mfa", undefined, `Reset MFA for ${a.username}? They must enroll again and change their password.`)}>Reset MFA</button>}
               {a.sessions > 0 && <button className="mini ghost" type="button" onClick={() => run(a, "sign-out")}>Sign out</button>}
               <button className="mini ghost" type="button" onClick={() => run(a, "disable", { disabled: !a.disabled }, a.disabled ? null : `Disable ${a.username}? They are signed out and cannot sign in.`)}>{a.disabled ? "Enable" : "Disable"}</button>
             </td>
