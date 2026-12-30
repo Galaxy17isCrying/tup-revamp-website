@@ -41,6 +41,7 @@ coverage/
 .coverage
 .cache/
 .vite/
+/reports/output/
 
 # OS and editor temporary files
 .DS_Store
