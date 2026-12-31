@@ -16,7 +16,16 @@
     "db:migrate:library": "node scripts/migrate-library.mjs",
     "db:seed": "node scripts/seed.mjs",
     "db:seed:library": "node scripts/seed-library.mjs",
-    "start": "node backend/server.mjs"
+    "start": "node backend/server.mjs",
+    "py:backup": "python backend/backup_server.py",
+    "py:render": "python scripts/render_backup_pages.py",
+    "py:security": "python scripts/security_audit.py",
+    "py:db:backup": "python scripts/db_backup.py",
+    "py:lint:content": "python scripts/content_lint.py",
+    "py:monitor": "python scripts/uptime_monitor.py",
+    "py:passwd": "python backend/passwd.py",
+    "py:test": "python -m pytest -q",
+    "py:test:unit": "python tests/run_tests.py"
   },
   "dependencies": {
     "cors": "^2.8.6",

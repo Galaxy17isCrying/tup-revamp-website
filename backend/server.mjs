@@ -66,6 +66,8 @@ app.use((error, _request, response, next) => {
 });
 
 const distDirectory = path.join(projectRoot, "dist");
+// Pre-rendered Python backup fallback pages (server-rendered HTML, no JS needed).
+app.use("/backup", express.static(path.join(projectRoot, "dist", "backup")));
 app.use(express.static(distDirectory));
 app.use((request, response, next) => {
   if (request.method !== "GET" || request.path.startsWith("/api/")) {
