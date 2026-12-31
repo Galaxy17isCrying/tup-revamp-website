@@ -1,0 +1,10 @@
+# Chupi University - Python tooling
+#
+# The backup server (backend/backup_server.py) is stdlib-only and needs no
+# packages. These are optional: PyYAML for richer data handling in scripts,
+# and pytest for testing the Python modules.
+#
+# Install:  pip install -r requirements.txt
+
+PyYAML>=6.0.1
+pytest>=8.0.0

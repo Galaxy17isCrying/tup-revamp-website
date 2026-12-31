@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chupi-uni"
+version = "1.0.0"
+description = "Python backup server, security audits, and database tooling for the Chupi University website."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+chupi-backup = "backend.backup_server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["scripts", "backend"]
+python_files = "test_*.py"

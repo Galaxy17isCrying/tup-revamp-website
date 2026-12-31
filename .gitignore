@@ -2,6 +2,15 @@ node_modules/
 .venv/
 dist/
 
+# Python bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Python backups and exports
+backups/
+*.sqlite
+
 # Local environment variables and credentials
 .env
 .env.*

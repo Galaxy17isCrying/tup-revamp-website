@@ -1,4 +1,4 @@
--- DEV RESET: this drops and recreates every table, then run `npm run db:seed`.
+
 CREATE DATABASE IF NOT EXISTS chupi_uni
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
