@@ -5,6 +5,7 @@ import { currentTerm, loadContent } from "./services/content-service.mjs";
 import { staffMessagesRouter } from "./staff-messages.mjs";
 import { audit } from "./audit.mjs";
 import { GRADES } from "./records.mjs";
+import { setCsrfCookie, clearCsrfCookie, generateCsrfToken } from "./middleware/csrf.mjs";
 import { dashboardRouter } from "./staff-dashboard.mjs";
 import { teachingRouter } from "./staff-teaching.mjs";
 import { registrarRouter } from "./staff-registrar.mjs";
@@ -188,6 +189,7 @@ export function staffRouter(pool, { loginRateLimit = staffLoginRateLimit, mfaRat
     }
 
     setCookie(response, COOKIE, account.token);
+    setCsrfCookie(response, generateCsrfToken());
     audit(pool, account.username, recoveryCodes ? "staff_mfa_enabled" : "staff_login");
     response.json({
       authenticated: true,
@@ -200,6 +202,7 @@ export function staffRouter(pool, { loginRateLimit = staffLoginRateLimit, mfaRat
     const token = getCookie(request, COOKIE);
     if (token) await pool.execute("DELETE FROM staff_sessions WHERE token_hash = ?", [hashToken(token)]);
     clearCookie(response, COOKIE);
+    clearCsrfCookie(response);
     response.json({ authenticated: false });
   });
 

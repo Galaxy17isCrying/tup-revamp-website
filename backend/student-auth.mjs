@@ -2,6 +2,7 @@ import express from "express";
 import { clearCookie, getCookie, hashPassword, hashToken, newToken, setCookie, strongPassword, verifyPassword } from "./auth.mjs";
 import { requireStudent } from "./middleware/require-student.mjs";
 import { passwordChangeRateLimit, studentLoginRateLimit } from "./middleware/rate-limits.mjs";
+import { setCsrfCookie, clearCsrfCookie, generateCsrfToken } from "./middleware/csrf.mjs";
 
 const COOKIE = "cu_session";
 
@@ -33,6 +34,7 @@ export function studentAuthRouter(pool, loginRateLimit = studentLoginRateLimit) 
         [student.id, hashToken(token)],
       );
       setCookie(response, COOKIE, token);
+      setCsrfCookie(response, generateCsrfToken());
       response.json({ authenticated: true });
     } catch (error) {
       console.error("Student sign-in failed:", error);
@@ -85,6 +87,7 @@ export function studentAuthRouter(pool, loginRateLimit = studentLoginRateLimit) 
       const token = getCookie(request, COOKIE);
       if (token) await pool.execute("DELETE FROM student_sessions WHERE token_hash = ?", [hashToken(token)]);
       clearCookie(response, COOKIE);
+      clearCsrfCookie(response);
       response.json({ authenticated: false });
     } catch (error) {
       console.error("Student sign-out failed:", error);
