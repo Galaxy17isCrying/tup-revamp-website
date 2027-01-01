@@ -1,0 +1,2 @@
+[console_scripts]
+chupi-backup = backend.backup_server:main

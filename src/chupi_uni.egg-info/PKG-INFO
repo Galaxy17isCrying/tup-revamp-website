@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: chupi-uni
+Version: 1.0.0
+Summary: Python backup server, security audits, and database tooling for the Chupi University website.
+Requires-Python: >=3.9

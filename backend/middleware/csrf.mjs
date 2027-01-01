@@ -1,5 +1,5 @@
-import { getCookie } from "../auth.mjs";
-import { timingSafeEqual } from "node:crypto";
+import { appendSetCookie, getCookie } from "../auth.mjs";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 
 const COOKIE = "cu_csrf";
 const HEADER = "x-csrf-token";
@@ -10,7 +10,7 @@ const MAX_AGE = 7 * 24 * 60 * 60; // 7 days
  * Generate a CSRF token.
  */
 export function generateCsrfToken() {
-  return require("node:crypto").randomBytes(16).toString("base64url");
+  return randomBytes(16).toString("base64url");
 }
 
 /**
@@ -22,20 +22,14 @@ export function generateCsrfToken() {
  * remains HttpOnly.
  */
 export function setCsrfCookie(response, token, { secure = false, path = "/" } = {}) {
-  response.setHeader(
-    "Set-Cookie",
-    `${COOKIE}=${token}; Path=${path}; SameSite=Strict; Max-Age=${MAX_AGE}${secure ? "; Secure" : ""}`,
-  );
+  appendSetCookie(response, `${COOKIE}=${token}; Path=${path}; SameSite=Strict; Max-Age=${MAX_AGE}${secure ? "; Secure" : ""}`);
 }
 
 /**
  * Clear the CSRF token cookie (e.g. on logout).
  */
 export function clearCsrfCookie(response, { secure = false, path = "/" } = {}) {
-  response.setHeader(
-    "Set-Cookie",
-    `${COOKIE}=; Path=${path}; SameSite=Strict; Max-Age=0${secure ? "; Secure" : ""}`,
-  );
+  appendSetCookie(response, `${COOKIE}=; Path=${path}; SameSite=Strict; Max-Age=0${secure ? "; Secure" : ""}`);
 }
 
 /**

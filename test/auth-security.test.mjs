@@ -5,6 +5,8 @@ import test from "node:test";
 import { clearCookie, getCookie, hashPassword, setCookie, sessionLifetimeSeconds, verifyPassword } from "../backend/auth.mjs";
 import { applicantRouter } from "../backend/applicant.mjs";
 import { createPool } from "../backend/database.mjs";
+import { studentAuthRouter } from "../backend/student-auth.mjs";
+import { csrfProtection } from "../backend/middleware/csrf.mjs";
 import {
   libraryApiRateLimit,
   libraryReservationRateLimit,
@@ -120,6 +122,52 @@ test("library staff cookie is restricted to library staff endpoints", () => {
 
 test("malformed cookie encoding is treated as an opaque token", () => {
   assert.equal(getCookie({ headers: { cookie: "cu_session=%" } }, "cu_session"), "%");
+});
+
+test("student login returns both session and CSRF cookies", async (context) => {
+  const password = "Student123";
+  const student = {
+    id: 1,
+    password_hash: await hashPassword(password),
+    birthdate: "2004-01-15",
+    disabled_at: null,
+  };
+  const pool = {
+    execute: async (sql) => sql.startsWith("SELECT")
+      ? [[student], []]
+      : [[], []],
+  };
+  const app = express();
+  app.use(express.json());
+  app.use("/api/auth", studentAuthRouter(pool, (_request, _response, next) => next()));
+  app.post("/api/protected", csrfProtection(), (_request, response) => response.sendStatus(204));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.closeAllConnections();
+    return new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  });
+
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "CUT-26-1234", password, birthdate: student.birthdate }),
+  });
+  assert.equal(response.status, 200);
+  const cookies = response.headers.getSetCookie();
+  assert.equal(cookies.length, 2);
+  assert.match(cookies[0], /^cu_session=.*; HttpOnly;/);
+  assert.match(cookies[1], /^cu_csrf=.*; SameSite=Strict;/);
+  const csrfToken = cookies[1].split(";")[0].slice("cu_csrf=".length);
+  assert.match(csrfToken, /^[A-Za-z0-9_-]{22}$/);
+  const protectedResponse = await fetch(`http://127.0.0.1:${server.address().port}/api/protected`, {
+    method: "POST",
+    headers: {
+      Cookie: `${cookies[0].split(";")[0]}; ${cookies[1].split(";")[0]}`,
+      "X-CSRF-Token": csrfToken,
+    },
+  });
+  assert.equal(protectedResponse.status, 204);
 });
 
 test("student login limiter returns 429 after ten requests in its window", async (context) => {

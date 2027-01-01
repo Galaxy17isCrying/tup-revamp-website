@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import SiteLayout from "./SiteLayout";
 import CollegeArt from "./CollegeArt";
 import RatingForm from "./RatingForm";
-import ratingsAssembly from "../../../backend/asm/ratings-x64.asm?raw";
 
 const ROOFS = {
   gable: "M30 50 100 14l70 36z",
@@ -101,11 +100,6 @@ export default function CollegePage({ content }) {
           <h2>Programs</h2>
           <ul className="college-programs">{c.programs.map((p) => <li key={p}>{p}</li>)}</ul>
           <RatingForm key={c.code} area={c.code} name={c.name} />
-          <details className="assembly-reference">
-            <summary>View native assembly reference</summary>
-            <p>This Windows x64 MASM example implements rating validation and averages. It is reference code, not a browser fallback.</p>
-            <pre><code>{ratingsAssembly}</code></pre>
-          </details>
           <h2>Other colleges</h2>
           <CollegeBanners colleges={content.colleges.filter((item) => item !== c)} />
         </div>
