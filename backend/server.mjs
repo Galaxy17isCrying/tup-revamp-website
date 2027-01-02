@@ -15,6 +15,21 @@ import { libraryCatalogRouter, libraryStaffRouter } from "./library/routes.mjs";
 import { visitRouter } from "./visits.mjs";
 import { feedbackRouter } from "./feedback.mjs";
 import { assertMfaEncryptionKey } from "./staff-mfa.mjs";
+import { csrfProtection } from "./middleware/csrf.mjs";
+
+// Endpoints that establish or tear down a session are exempt from the CSRF
+// check because the client cannot possess a CSRF token before logging in.
+// They set (or clear) the cu_csrf cookie instead.
+const csrfExemptPaths = [
+  "/api/auth/login",
+  "/api/auth/logout",
+  "/api/staff/login",
+  "/api/staff/mfa/verify",
+  "/api/staff/logout",
+  "/api/applicant/register",
+  "/api/applicant/login",
+  "/api/applicant/logout",
+];
 
 const port = Number(process.env.PORT || 4567);
 assertMfaEncryptionKey();
@@ -51,11 +66,11 @@ app.get("/api/content", (_request, response) => {
 
 app.use("/api/feedback", feedbackRouter(pool));
 app.use("/api/auth", studentAuthRouter(pool, loginRateLimits.student));
-app.use("/api/student", studentRouter(pool, libraryPool));
-app.use("/api/staff", staffRouter(pool, { loginRateLimit: loginRateLimits.staff, mfaRateLimit: loginRateLimits.staffMfa }));
+app.use("/api/student", csrfProtection({ exempt: csrfExemptPaths }), studentRouter(pool, libraryPool));
+app.use("/api/staff", csrfProtection({ exempt: csrfExemptPaths }), staffRouter(pool, { loginRateLimit: loginRateLimits.staff, mfaRateLimit: loginRateLimits.staffMfa }));
 app.use("/api/library", libraryCatalogRouter(libraryPool));
 app.use("/api/library/staff", libraryStaffRouter(libraryPool, loginRateLimits.library));
-app.use("/api/applicant", applicantRouter(pool, loginRateLimits.student));
+app.use("/api/applicant", csrfProtection({ exempt: csrfExemptPaths }), applicantRouter(pool, loginRateLimits.student));
 
 app.use((error, _request, response, next) => {
   if (response.headersSent) return next(error);

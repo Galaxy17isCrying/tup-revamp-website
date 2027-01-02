@@ -12,13 +12,18 @@ export function getCookie(request, name) {
 export const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 export const newToken = () => randomBytes(32).toString("base64url");
 
+export function appendSetCookie(response, cookie) {
+  const current = response.getHeader?.("Set-Cookie");
+  response.setHeader("Set-Cookie", current === undefined ? cookie : [...(Array.isArray(current) ? current : [current]), cookie]);
+}
+
 export function setCookie(response, name, token, { path = "/" } = {}) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  response.setHeader("Set-Cookie", `${name}=${token}; Path=${path}; HttpOnly; SameSite=Strict; Max-Age=${sessionLifetimeSeconds}${secure}`);
+  appendSetCookie(response, `${name}=${token}; Path=${path}; HttpOnly; SameSite=Strict; Max-Age=${sessionLifetimeSeconds}${secure}`);
 }
 export function clearCookie(response, name, { path = "/" } = {}) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  response.setHeader("Set-Cookie", `${name}=; Path=${path}; HttpOnly; SameSite=Strict; Max-Age=0${secure}`);
+  appendSetCookie(response, `${name}=; Path=${path}; HttpOnly; SameSite=Strict; Max-Age=0${secure}`);
 }
 
 export async function verifyPassword(password, encodedHash) {

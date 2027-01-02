@@ -10,6 +10,7 @@ import {
   strongPassword,
   verifyPassword,
 } from "./auth.mjs";
+import { setCsrfCookie, clearCsrfCookie, generateCsrfToken } from "./middleware/csrf.mjs";
 import { passwordChangeRateLimit, studentLoginRateLimit } from "./middleware/rate-limits.mjs";
 
 const COOKIE = "cu_applicant_session";
@@ -96,6 +97,7 @@ export function applicantRouter(pool, loginRateLimit = studentLoginRateLimit) {
         [applicationId],
       );
       await connection.commit();
+      setCsrfCookie(response, generateCsrfToken());
       response.status(201).json({ registered: true, username, referenceNumber });
     } catch (error) {
       await connection.rollback();
@@ -129,6 +131,7 @@ export function applicantRouter(pool, loginRateLimit = studentLoginRateLimit) {
         [applicant.id, hashToken(token)],
       );
       setCookie(response, COOKIE, token);
+      setCsrfCookie(response, generateCsrfToken());
       response.json({ authenticated: true });
     } catch (error) {
       console.error("Applicant sign-in failed:", error);
@@ -140,6 +143,7 @@ export function applicantRouter(pool, loginRateLimit = studentLoginRateLimit) {
     const token = getCookie(request, COOKIE);
     if (token) await pool.execute("DELETE FROM applicant_sessions WHERE token_hash = ?", [hashToken(token)]);
     clearCookie(response, COOKIE);
+    clearCsrfCookie(response);
     response.json({ authenticated: false });
   });
 
