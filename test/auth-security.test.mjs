@@ -91,6 +91,41 @@ test("self-signed TLS is refused for remote hosts and production", () => {
   }
 });
 
+test("production database requires dedicated credentials and TLS for remote hosts", () => {
+  const names = [
+    "NODE_ENV",
+    "DB_HOST",
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_NAME",
+    "DB_SSL_CA",
+    "DB_SSL_ACCEPT_SELF_SIGNED",
+  ];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.DB_HOST = "localhost";
+    process.env.DB_USER = "root";
+    process.env.DB_PASSWORD = "";
+    process.env.DB_NAME = "chupi_uni";
+    delete process.env.DB_SSL_CA;
+    delete process.env.DB_SSL_ACCEPT_SELF_SIGNED;
+    assert.throws(() => createPool(), /DB_PASSWORD explicitly/);
+
+    process.env.DB_PASSWORD = "not-empty";
+    assert.throws(() => createPool(), /dedicated application account/);
+
+    process.env.DB_USER = "chupi_app";
+    process.env.DB_HOST = "db.example.test";
+    assert.throws(() => createPool(), /DB_SSL_CA is required/);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
 test("session cookies are protected and cleared with matching attributes", () => {
   const previousEnvironment = process.env.NODE_ENV;
   process.env.NODE_ENV = "production";

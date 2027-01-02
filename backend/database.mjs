@@ -12,6 +12,19 @@ export function createPool(options = {}) {
   if (caPath && acceptSelfSigned) {
     throw new Error("Choose DB_SSL_CA or DB_SSL_ACCEPT_SELF_SIGNED, not both.");
   }
+  if (process.env.NODE_ENV === "production") {
+    const required = ["DB_USER", "DB_PASSWORD", "DB_NAME"];
+    const missing = required.filter((name) => !process.env[name]?.trim());
+    if (missing.length) {
+      throw new Error(`Set ${missing.join(", ")} explicitly for the production database.`);
+    }
+    if (process.env.DB_USER.trim().toLowerCase() === "root") {
+      throw new Error("DB_USER must be a dedicated application account in production.");
+    }
+    if (!localHost && !caPath) {
+      throw new Error("DB_SSL_CA is required for a remote production database.");
+    }
+  }
   const ssl = caPath
     ? { ca: readFileSync(caPath) }
     : acceptSelfSigned
